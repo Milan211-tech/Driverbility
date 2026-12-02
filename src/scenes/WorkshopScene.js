@@ -137,7 +137,7 @@ export class WorkshopScene extends Phaser.Scene {
       const y = this.origin.y + part.y * config.gridSize;
       if (part.type === 'slope') {
         const slope = this.add.graphics().setPosition(x, y).setDepth(1);
-        const vertices = slopeVertices(0, 0, config.gridSize);
+        const vertices = slopeVertices(0, 0, config.gridSize, part.rotation ?? 0);
         slope.fillStyle(0xb46a3c).lineStyle(2, 0x704126).fillPoints(vertices, true).strokePoints(vertices, true);
         this.partImages.add(slope);
       } else {
