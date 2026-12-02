@@ -10,6 +10,4 @@ export const config = {
   brakeStrength: 0.82,
   wheelRadius: 23,
   trackColor: 0x987251,
-  // Available when implementing a building budget.
-  budget: 200,
 };

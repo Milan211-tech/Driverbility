@@ -1,10 +1,4 @@
 // Pure helpers: no browser or physics engine needed here.
-import { parts } from './parts.js';
-
-export function designCost(design) {
-  return design.reduce((total, part) => total + (parts[part.type]?.cost ?? 0), 0);
-}
-
 export function validateDesign(design) {
   if (!Array.isArray(design) || design.length === 0 || design.length > 60) {
     return 'Use between 1 and 60 parts.';

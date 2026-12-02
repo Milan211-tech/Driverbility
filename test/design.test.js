@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateDesign, designCost } from '../src/vehicle/design.js';
+import { validateDesign } from '../src/vehicle/design.js';
 import { starterDesign } from '../src/vehicle/parts.js';
 
-test('starter can be built and has a predictable cost', () => {
+test('starter can be built', () => {
   assert.equal(validateDesign(starterDesign), null);
-  assert.equal(designCost(starterDesign), 120);
 });
 test('rejects disconnected frames and unsupported wheel attachments', () => {
   assert.match(validateDesign([{ type: 'frame', x: 0, y: 0 }, { type: 'frame', x: 3, y: 0 }]), /Connect/);

@@ -12,6 +12,8 @@ This is a beginner-friendly 2D vehicle-building game starter.
 - Do not add a dependency unless the feature needs it; explain why first.
 - Do not introduce paid services, API credentials, or accounts for local features.
 - Never commit secrets, local environment files, or generated build output.
-- Run `npm run build` after code changes. Play-test changes to controls and physics when browser access is available.
+- Before coding, check GitHub for updates with `git fetch` and inspect the working tree and branch divergence. If the branch is behind and the working tree is clean, use `git pull --ff-only`. If it is dirty, preserve tracked and untracked work with `git stash push --include-untracked`, use `git pull --ff-only`, then restore the stash. Never reset or overwrite local changes. If updating or restoring work causes conflicts, keep all changes and explain the blocker.
+- After changes, run the project tests and `npm run build`. Commit and push completed changes only after both pass. Never force-push, and verify that each push succeeded. If tests, the build, or the push are blocked, explain why.
+- Play-test changes to controls and physics when browser access is available.
 - Explain what changed and how the student can test it in a few simple sentences.
 - Never access the D drive.
