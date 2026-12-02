@@ -21,7 +21,7 @@ export function updateVehicleArt(art, vehicle) {
   art.frames.forEach((sprite, index) => {
     const offset = blockOffsets[index];
     sprite.setPosition(chassis.position.x + offset.x * cos - offset.y * sin, chassis.position.y + offset.x * sin + offset.y * cos);
-    sprite.setRotation(chassis.angle);
+    sprite.setRotation(chassis.angle + offset.rotation);
   });
   art.wheels.forEach((sprite, index) => sprite.setPosition(wheels[index].position.x, wheels[index].position.y).setRotation(wheels[index].angle));
   art.slopes.clear().fillStyle(0xb46a3c).lineStyle(2, 0x704126);

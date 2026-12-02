@@ -20,3 +20,7 @@ test('allows a connected slope as part of the frame', () => {
   assert.equal(validateDesign([...starterDesign, { type: 'slope', x: 2, y: 0 }]), null);
   assert.match(validateDesign([...starterDesign, { type: 'slope', x: 5, y: 0 }]), /Connect every frame and slope/);
 });
+test('allows quarter-turn rotation and rejects unsupported angles', () => {
+  assert.equal(validateDesign([...starterDesign, { type: 'slope', x: 2, y: 0, rotation: 90 }]), null);
+  assert.match(validateDesign([...starterDesign, { type: 'slope', x: 2, y: 0, rotation: 45 }]), /quarter turns/);
+});

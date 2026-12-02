@@ -7,13 +7,18 @@ export const parts = {
   booster: { color: 0xfe795d },
 };
 
-export function slopeVertices(x, y, size) {
+export function slopeVertices(x, y, size, rotation = 0) {
   const half = size / 2;
+  const angle = rotation * Math.PI / 180;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
   return [
-    { x: x - half, y: y + half },
-    { x: x + half, y: y + half },
-    { x: x + half, y: y - half },
-  ];
+    { x: -half, y: half },
+    { x: half, y: half },
+    { x: half, y: -half },
+  ].map(vertex => ({
+    x: x + vertex.x * cos - vertex.y * sin,
+    y: y + vertex.x * sin + vertex.y * cos,
+  }));
 }
 
 export const starterDesign = [

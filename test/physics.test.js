@@ -50,7 +50,7 @@ test('powered wheels move the attached chassis forward', () => {
 });
 
 test('slope pieces join the chassis and remain stable during simulation', () => {
-  const design = [...starterDesign, { type: 'slope', x: 2, y: 0 }];
+  const design = [...starterDesign, { type: 'slope', x: 2, y: 0, rotation: 90 }];
   const { engine, vehicle } = makeSimulation(design);
   assert.equal(vehicle.slopeShapes.length, 1);
   for (let frame = 0; frame < 300; frame++) Engine.update(engine, 1000 / 60);

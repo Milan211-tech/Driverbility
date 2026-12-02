@@ -23,6 +23,7 @@ export class WorkshopScene extends Phaser.Scene {
 
     this.design = (this.registry.get('design') ?? starterDesign).map(part => ({ ...part }));
     this.selectedType = 'frame';
+    this.selectedPart = null;
     this.origin = { x: this.scale.width / 2, y: this.scale.height / 2 + config.gridSize * 2 };
     this.partImages = this.add.group();
     this.palette = this.add.container(180, 10);
@@ -33,6 +34,8 @@ export class WorkshopScene extends Phaser.Scene {
     this.addPaletteButton('Frame', 0, 'frame');
     this.addPaletteButton('Wheel', 100, 'wheel');
     this.addPaletteButton('Slope', 200, 'slope');
+    this.addPaletteAction('Rotate ↻', 300, () => this.rotateSelectedPart());
+    this.addPaletteAction('Delete', 400, () => this.deleteSelectedPart());
     this.help = this.add.text(180, 88, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
@@ -42,6 +45,13 @@ export class WorkshopScene extends Phaser.Scene {
       if (pointer.button !== 0 || pointer.y < 130) return;
       const x = Math.round((pointer.worldX - this.origin.x) / config.gridSize);
       const y = Math.round((pointer.worldY - this.origin.y) / config.gridSize);
+      const selectedIndex = this.design.findIndex(part => part.x === x && part.y === y);
+      if (selectedIndex !== -1) {
+        this.selectedPart = selectedIndex;
+        this.drawParts();
+        this.help.setText(`Selected ${this.design[selectedIndex].type} · Rotation ${this.design[selectedIndex].rotation ?? 0}°`);
+        return;
+      }
       const candidate = [...this.design, { type: this.selectedType, x, y, rotation: 0 }];
       const error = validateDesign(candidate);
       if (error) {
@@ -49,6 +59,7 @@ export class WorkshopScene extends Phaser.Scene {
         return;
       }
       this.design = candidate;
+      this.selectedPart = candidate.length - 1;
       this.registry.set('design', this.design.map(part => ({ ...part })));
       this.drawParts();
     });
@@ -74,9 +85,54 @@ export class WorkshopScene extends Phaser.Scene {
     this.palette.add(button);
   }
 
+  addPaletteAction(label, x, action) {
+    const button = this.add.text(x, 38, label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
+      backgroundColor: '#fff9e9', padding: { x: 12, y: 7 },
+    }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    button.on('pointerdown', action);
+    this.palette.add(button);
+  }
+
+  rotateSelectedPart() {
+    if (this.selectedPart === null) {
+      this.help.setText('Click a part to select it before rotating.');
+      return;
+    }
+    const candidate = this.design.map(part => ({ ...part }));
+    const part = candidate[this.selectedPart];
+    part.rotation = ((part.rotation ?? 0) + 90) % 360;
+    const error = validateDesign(candidate);
+    if (error) {
+      this.help.setText(error);
+      return;
+    }
+    this.design = candidate;
+    this.registry.set('design', this.design.map(item => ({ ...item })));
+    this.drawParts();
+    this.help.setText(`Rotated ${part.type} to ${part.rotation}°`);
+  }
+
+  deleteSelectedPart() {
+    if (this.selectedPart === null) {
+      this.help.setText('Click a part to select it before deleting.');
+      return;
+    }
+    const candidate = this.design.filter((_part, index) => index !== this.selectedPart);
+    const error = validateDesign(candidate);
+    if (error) {
+      this.help.setText(error);
+      return;
+    }
+    this.design = candidate;
+    this.selectedPart = null;
+    this.registry.set('design', this.design.map(part => ({ ...part })));
+    this.drawParts();
+  }
+
   drawParts() {
     this.partImages.clear(true, true);
-    for (const part of this.design) {
+    for (const [index, part] of this.design.entries()) {
       const x = this.origin.x + part.x * config.gridSize;
       const y = this.origin.y + part.y * config.gridSize;
       if (part.type === 'slope') {
@@ -84,15 +140,31 @@ export class WorkshopScene extends Phaser.Scene {
         const vertices = slopeVertices(0, 0, config.gridSize);
         slope.fillStyle(0xb46a3c).lineStyle(2, 0x704126).fillPoints(vertices, true).strokePoints(vertices, true);
         this.partImages.add(slope);
-        continue;
+      } else {
+        const size = part.type === 'wheel' ? config.wheelRadius * 2.04 : config.gridSize * 1.22;
+        this.partImages.add(this.add.image(x, y, part.type)
+          .setDisplaySize(size, size)
+          .setRotation((part.rotation ?? 0) * Math.PI / 180));
       }
-      const size = part.type === 'wheel' ? config.wheelRadius * 2.04 : config.gridSize * 1.22;
-      this.partImages.add(this.add.image(
-        x,
-        y,
-        part.type,
-      ).setDisplaySize(size, size));
+      if (index === this.selectedPart) this.drawSelection(part, x, y);
     }
     this.help.setText(`Click to add a ${this.selectedType} · Parts ${this.design.length}`);
+  }
+
+  drawSelection(part, x, y) {
+    const marker = this.add.graphics().setPosition(x, y).setDepth(3);
+    const half = config.gridSize / 2;
+    marker.lineStyle(3, 0x3c9bdb);
+    if (part.type === 'slope') {
+      marker.strokePoints(slopeVertices(0, 0, config.gridSize, part.rotation ?? 0), true);
+    } else if (part.type === 'wheel') {
+      marker.strokeCircle(0, 0, config.wheelRadius + 4);
+    } else {
+      marker.strokeRect(-half, -half, config.gridSize, config.gridSize);
+    }
+    const angle = ((part.rotation ?? 0) - 90) * Math.PI / 180;
+    const tip = { x: Math.cos(angle) * half, y: Math.sin(angle) * half };
+    marker.lineBetween(0, 0, tip.x, tip.y);
+    this.partImages.add(marker);
   }
 }

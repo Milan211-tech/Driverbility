@@ -7,7 +7,7 @@ export function validateDesign(design) {
   for (const part of design) {
     if (!part || !['frame', 'slope', 'wheel'].includes(part.type)) return 'Only frames, slopes and wheels work in the starter.';
     if (!Number.isInteger(part.x) || !Number.isInteger(part.y) || Math.abs(part.x) > 12 || Math.abs(part.y) > 8) return 'Parts must use grid coordinates within the workshop.';
-    if (part.rotation !== undefined && part.rotation !== 0) return 'This part does not support rotation yet.';
+    if (part.rotation !== undefined && ![0, 90, 180, 270].includes(part.rotation)) return 'Rotate parts in quarter turns.';
     const key = `${part.x},${part.y}`;
     if (cells.has(key)) return 'Two parts cannot occupy the same cell.';
     cells.add(key);

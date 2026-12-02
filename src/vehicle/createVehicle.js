@@ -13,20 +13,24 @@ export function createVehicle(scene, design, origin = config.spawn) {
     origin.x + part.x * config.gridSize,
     origin.y + part.y * config.gridSize,
     config.gridSize, config.gridSize,
-    { density: 0.002, friction: 0.6, collisionFilter: { group } },
+    { angle: (part.rotation ?? 0) * Math.PI / 180, density: 0.002, friction: 0.6, collisionFilter: { group } },
   ));
   const slopeParts = design.filter(part => part.type === 'slope');
   const slopes = slopeParts.map(part => {
     const x = origin.x + part.x * config.gridSize;
     const y = origin.y + part.y * config.gridSize;
-    return Bodies.fromVertices(x, y, slopeVertices(x, y, config.gridSize), {
+    return Bodies.fromVertices(x, y, slopeVertices(x, y, config.gridSize, part.rotation ?? 0), {
       density: 0.002, friction: 0.6, collisionFilter: { group },
     });
   });
   const chassis = Body.create({ parts: [...blocks, ...slopes], friction: 0.6, collisionFilter: { group } });
   scene.matter.world.add(chassis);
   // Compound bodies use their center of mass as their local origin.
-  const blockOffsets = blocks.map(block => ({ x: block.position.x - chassis.position.x, y: block.position.y - chassis.position.y }));
+  const blockOffsets = blocks.map((block, index) => ({
+    x: block.position.x - chassis.position.x,
+    y: block.position.y - chassis.position.y,
+    rotation: (frameParts[index].rotation ?? 0) * Math.PI / 180,
+  }));
   const slopeShapes = slopes.map(slope => ({
     offset: { x: slope.position.x - chassis.position.x, y: slope.position.y - chassis.position.y },
     vertices: slope.vertices.map(vertex => ({ x: vertex.x - slope.position.x, y: vertex.y - slope.position.y })),
@@ -49,6 +53,8 @@ export function createVehicle(scene, design, origin = config.spawn) {
   const wheelOffsets = design.filter(part => part.type === 'wheel').map(part => ({
     x: part.x * config.gridSize,
     y: part.y * config.gridSize,
+    rotation: (part.rotation ?? 0) * Math.PI / 180,
   }));
+  wheels.forEach((wheel, index) => Body.setAngle(wheel, wheelOffsets[index].rotation));
   return { chassis, wheels, blockOffsets, slopeShapes, wheelOffsets };
 }
