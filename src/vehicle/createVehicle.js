@@ -46,5 +46,9 @@ export function createVehicle(scene, design, origin = config.spawn) {
     });
     return wheel;
   });
-  return { chassis, wheels, blockOffsets, slopeShapes };
+  const wheelOffsets = design.filter(part => part.type === 'wheel').map(part => ({
+    x: part.x * config.gridSize,
+    y: part.y * config.gridSize,
+  }));
+  return { chassis, wheels, blockOffsets, slopeShapes, wheelOffsets };
 }

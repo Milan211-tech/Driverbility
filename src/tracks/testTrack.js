@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { createHazards } from './hazards.js';
 
 export const trackWidth = 3400;
 
@@ -30,4 +31,5 @@ export function createTestTrack(scene) {
   scene.matter.add.rectangle(trackWidth + 30, 300, 60, 1200, { isStatic: true });
   // Signs are visual landmarks; they do not add gameplay rules.
   scene.add.text(640, 430, 'TEST RAMP', { fontFamily: 'monospace', fontSize: '13px', color: '#76553d', backgroundColor: '#f7e6bd', padding: { x: 10, y: 7 } });
+  return { hazards: createHazards(), hazardGraphics: scene.add.graphics().setDepth(1) };
 }
