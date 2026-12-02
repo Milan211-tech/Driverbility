@@ -16,3 +16,7 @@ test('rejects overlaps, malformed data and features not implemented yet', () => 
   assert.ok(validateDesign([...starterDesign, starterDesign[0]]));
   assert.ok(validateDesign([{ type: 'booster', x: 0, y: 0 }]));
 });
+test('allows a connected slope as part of the frame', () => {
+  assert.equal(validateDesign([...starterDesign, { type: 'slope', x: 2, y: 0 }]), null);
+  assert.match(validateDesign([...starterDesign, { type: 'slope', x: 5, y: 0 }]), /Connect every frame and slope/);
+});

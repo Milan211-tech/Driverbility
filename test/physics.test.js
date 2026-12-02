@@ -13,7 +13,7 @@ const Engine = require(base + 'core/Engine.js');
 const Composite = require(base + 'body/Composite.js');
 const Constraint = require(base + 'constraint/Constraint.js');
 
-function makeSimulation() {
+function makeSimulation(design = starterDesign) {
   const engine = Engine.create({ gravity: { y: config.gravity }, positionIterations: 10, velocityIterations: 8 });
   const add = object => { Composite.add(engine.world, object); return object; };
   add(Bodies.rectangle(1700, 580, 3400, 80, { isStatic: true, friction: 0.9 }));
@@ -25,7 +25,7 @@ function makeSimulation() {
       constraint: (bodyA, bodyB, length, stiffness, options) => add(Constraint.create({ ...options, bodyA, bodyB, length, stiffness })),
     },
   } };
-  return { engine, vehicle: createVehicle(scene, starterDesign) };
+  return { engine, vehicle: createVehicle(scene, design) };
 }
 
 test('idle buggy settles on the floor without spinning or launching itself', () => {
@@ -46,5 +46,14 @@ test('powered wheels move the attached chassis forward', () => {
     Engine.update(engine, 1000 / 60);
   }
   assert.ok(vehicle.chassis.position.x > startX + 100);
+  assert.ok(Number.isFinite(vehicle.chassis.angle));
+});
+
+test('slope pieces join the chassis and remain stable during simulation', () => {
+  const design = [...starterDesign, { type: 'slope', x: 2, y: 0 }];
+  const { engine, vehicle } = makeSimulation(design);
+  assert.equal(vehicle.slopeShapes.length, 1);
+  for (let frame = 0; frame < 300; frame++) Engine.update(engine, 1000 / 60);
+  assert.ok(Number.isFinite(vehicle.chassis.position.x));
   assert.ok(Number.isFinite(vehicle.chassis.angle));
 });

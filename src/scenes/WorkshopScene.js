@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { config } from '../config.js';
-import { starterDesign } from '../vehicle/parts.js';
+import { starterDesign, slopeVertices } from '../vehicle/parts.js';
 import { validateDesign } from '../vehicle/design.js';
 import { loadVehicleArt } from '../vehicle/vehicleArt.js';
 
@@ -32,6 +32,7 @@ export class WorkshopScene extends Phaser.Scene {
     }).setScrollFactor(0).setDepth(10);
     this.addPaletteButton('Frame', 0, 'frame');
     this.addPaletteButton('Wheel', 100, 'wheel');
+    this.addPaletteButton('Slope', 200, 'slope');
     this.help = this.add.text(180, 88, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
@@ -76,10 +77,19 @@ export class WorkshopScene extends Phaser.Scene {
   drawParts() {
     this.partImages.clear(true, true);
     for (const part of this.design) {
+      const x = this.origin.x + part.x * config.gridSize;
+      const y = this.origin.y + part.y * config.gridSize;
+      if (part.type === 'slope') {
+        const slope = this.add.graphics().setPosition(x, y).setDepth(1);
+        const vertices = slopeVertices(0, 0, config.gridSize);
+        slope.fillStyle(0xb46a3c).lineStyle(2, 0x704126).fillPoints(vertices, true).strokePoints(vertices, true);
+        this.partImages.add(slope);
+        continue;
+      }
       const size = part.type === 'wheel' ? config.wheelRadius * 2.04 : config.gridSize * 1.22;
       this.partImages.add(this.add.image(
-        this.origin.x + part.x * config.gridSize,
-        this.origin.y + part.y * config.gridSize,
+        x,
+        y,
         part.type,
       ).setDisplaySize(size, size));
     }
