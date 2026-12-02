@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { config } from '../config.js';
 import { starterDesign, slopeVertices } from '../vehicle/parts.js';
 import { validateDesign } from '../vehicle/design.js';
+import { createDesignHistory } from '../vehicle/designHistory.js';
 import { loadVehicleArt } from '../vehicle/vehicleArt.js';
 
 export class WorkshopScene extends Phaser.Scene {
@@ -22,6 +23,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', resize));
 
     this.design = (this.registry.get('design') ?? starterDesign).map(part => ({ ...part }));
+    this.history = createDesignHistory(this.design, config.workshopHistoryLimit);
     this.selectedType = 'frame';
     this.selectedPart = null;
     this.origin = { x: this.scale.width / 2, y: this.scale.height / 2 + config.gridSize * 2 };
@@ -36,6 +38,8 @@ export class WorkshopScene extends Phaser.Scene {
     this.addPaletteButton('Slope', 200, 'slope');
     this.addPaletteAction('Rotate ↻', 300, () => this.rotateSelectedPart());
     this.addPaletteAction('Delete', 400, () => this.deleteSelectedPart());
+    this.undoButton = this.addPaletteAction('Undo', 500, () => this.restoreDesign(this.history.undo()));
+    this.redoButton = this.addPaletteAction('Redo', 580, () => this.restoreDesign(this.history.redo()));
     this.help = this.add.text(180, 88, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
@@ -60,8 +64,10 @@ export class WorkshopScene extends Phaser.Scene {
       }
       this.design = candidate;
       this.selectedPart = candidate.length - 1;
+      this.history.record(this.design);
       this.registry.set('design', this.design.map(part => ({ ...part })));
       this.drawParts();
+      this.updateHistoryButtons();
     });
     this.scale.on('resize', ({ width, height }) => {
       this.origin = { x: width / 2, y: height / 2 + config.gridSize * 2 };
@@ -69,6 +75,7 @@ export class WorkshopScene extends Phaser.Scene {
     });
     this.events.once('shutdown', () => this.input.off('pointerdown'));
     this.drawParts();
+    this.updateHistoryButtons();
   }
 
   addPaletteButton(label, x, type) {
@@ -92,6 +99,21 @@ export class WorkshopScene extends Phaser.Scene {
     }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
     button.on('pointerdown', action);
     this.palette.add(button);
+    return button;
+  }
+
+  restoreDesign(design) {
+    if (!design) return;
+    this.design = design;
+    this.selectedPart = null;
+    this.registry.set('design', this.design.map(part => ({ ...part })));
+    this.drawParts();
+    this.updateHistoryButtons();
+  }
+
+  updateHistoryButtons() {
+    this.undoButton.setAlpha(this.history.canUndo ? 1 : 0.45);
+    this.redoButton.setAlpha(this.history.canRedo ? 1 : 0.45);
   }
 
   rotateSelectedPart() {
@@ -108,8 +130,10 @@ export class WorkshopScene extends Phaser.Scene {
       return;
     }
     this.design = candidate;
+    this.history.record(this.design);
     this.registry.set('design', this.design.map(item => ({ ...item })));
     this.drawParts();
+    this.updateHistoryButtons();
     this.help.setText(`Rotated ${part.type} to ${part.rotation}°`);
   }
 
@@ -126,8 +150,10 @@ export class WorkshopScene extends Phaser.Scene {
     }
     this.design = candidate;
     this.selectedPart = null;
+    this.history.record(this.design);
     this.registry.set('design', this.design.map(part => ({ ...part })));
     this.drawParts();
+    this.updateHistoryButtons();
   }
 
   drawParts() {

@@ -9,6 +9,7 @@ export const config = {
   maxWheelSpeed: 0.28,
   brakeStrength: 0.82,
   wheelRadius: 23,
+  workshopHistoryLimit: 50,
   trackColor: 0x987251,
   hazards: {
     laser: { x: 1800, y: 440, width: 18, height: 200, period: 4200, activeDuration: 2200 },
