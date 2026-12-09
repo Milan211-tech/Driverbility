@@ -1,0 +1,141 @@
+import Phaser from 'phaser';
+import { config } from '../config.js';
+
+const segmentWidth = config.gridSize * 4;
+const segmentHeight = config.gridSize / 2;
+
+export class TrackBuilderScene extends Phaser.Scene {
+  constructor() { super('TrackBuilder'); }
+
+  create() {
+    this.cameras.main.setBackgroundColor('#eee8da');
+    const savedDesign = this.registry.get('trackDesign');
+    this.design = (savedDesign ?? []).map(section => ({ ...section }));
+    if (savedDesign === undefined) this.registry.set('trackDesign', []);
+    this.selectedType = 'platform';
+    this.selectedIndex = null;
+    this.origin = { x: 0, y: 0 };
+    this.grid = this.add.graphics();
+    this.graphics = this.add.graphics();
+    const resize = ({ width, height }) => {
+      this.grid.clear().lineStyle(1, 0xd8d1c0);
+      for (let x = 0; x < width; x += config.gridSize) this.grid.lineBetween(x, 0, x, height);
+      for (let y = 0; y < height; y += config.gridSize) this.grid.lineBetween(0, y, width, y);
+      this.drawSections();
+    };
+    resize(this.scale.gameSize);
+    this.scale.on('resize', resize);
+    this.events.once('shutdown', () => this.scale.off('resize', resize));
+
+    this.add.text(180, 10, 'Choose a track piece, then click the grid to place it:', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
+      backgroundColor: '#fff9e9', padding: { x: 8, y: 7 },
+    }).setScrollFactor(0).setDepth(10);
+    this.palette = this.add.container(180, 10);
+    this.addToolButton('Platform', 0, 'platform');
+    this.addToolButton('Ramp', 110, 'ramp');
+    this.addActionButton('Delete', 220, () => this.deleteSelected());
+    this.addActionButton('Use Test Track', 330, () => this.useTestTrack());
+    this.status = this.add.text(180, 88, '', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
+      backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
+    }).setScrollFactor(0).setDepth(10);
+    this.input.on('pointerdown', pointer => {
+      if (pointer.button !== 0 || pointer.y < 130) return;
+      const nearest = this.design.reduce((best, section, index) => {
+        const x = section.x * config.gridSize + config.gridSize / 2;
+        const y = section.y * config.gridSize + config.gridSize / 2;
+        const distance = Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, x, y);
+        return distance < best.distance ? { index, distance } : best;
+      }, { index: -1, distance: config.gridSize * 0.6 });
+      if (nearest.index !== -1) {
+        this.selectedIndex = nearest.index;
+        this.drawSections();
+        this.status.setText(`Selected ${this.design[nearest.index].type}`);
+        return;
+      }
+      const x = Math.round((pointer.worldX - config.gridSize / 2) / config.gridSize);
+      const y = Math.round((pointer.worldY - config.gridSize / 2) / config.gridSize);
+      if (x < 0 || x > 28 || y < 4 || y > 14) return;
+      if (this.design.some(section => section.x === x && section.y === y)) {
+        this.status.setText('A track piece is already there.');
+        return;
+      }
+      if (this.design.length >= 60) {
+        this.status.setText('This track is full. Delete a piece to add another.');
+        return;
+      }
+      this.design.push({ type: this.selectedType, x, y });
+      this.selectedIndex = this.design.length - 1;
+      this.saveDesign();
+      this.drawSections();
+    });
+    this.events.once('shutdown', () => this.input.off('pointerdown'));
+    this.drawSections();
+    this.status.setText(`Track pieces: ${this.design.length} · Start pad is included`);
+  }
+
+  addToolButton(label, x, type) {
+    const button = this.add.text(x, 38, label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
+      backgroundColor: type === this.selectedType ? '#e9bd50' : '#fff9e9', padding: { x: 12, y: 7 },
+    }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    button.on('pointerdown', () => {
+      this.selectedType = type;
+      this.palette.each(child => child.setBackgroundColor(child.text.toLowerCase() === type ? '#e9bd50' : '#fff9e9'));
+      this.status.setText(`${label} selected`);
+    });
+    this.palette.add(button);
+  }
+
+  addActionButton(label, x, action) {
+    const button = this.add.text(x, 38, label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
+      backgroundColor: '#fff9e9', padding: { x: 12, y: 7 },
+    }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    button.on('pointerdown', action);
+    this.palette.add(button);
+  }
+
+  deleteSelected() {
+    if (this.selectedIndex === null) {
+      this.status.setText('Click a piece to select it before deleting.');
+      return;
+    }
+    this.design.splice(this.selectedIndex, 1);
+    this.selectedIndex = null;
+    this.saveDesign();
+    this.drawSections();
+  }
+
+  useTestTrack() {
+    this.registry.remove('trackDesign');
+    this.status.setText('Drive now uses the original test track.');
+  }
+
+  saveDesign() {
+    this.registry.set('trackDesign', this.design.map(section => ({ ...section })));
+  }
+
+  drawSections() {
+    this.graphics.clear();
+    this.graphics.fillStyle(config.trackColor);
+    this.graphics.fillRect(20, 540, 440, 40);
+    this.graphics.fillStyle(0xe9b86c);
+    this.graphics.fillRect(20, 540, 440, 5);
+    this.design.forEach((section, index) => {
+      const x = section.x * config.gridSize + config.gridSize / 2;
+      const y = section.y * config.gridSize + config.gridSize / 2;
+      const angle = section.type === 'ramp' ? -0.22 : 0;
+      this.graphics.save();
+      this.graphics.translateCanvas(x, y);
+      this.graphics.rotateCanvas(angle);
+      this.graphics.fillStyle(index === this.selectedIndex ? 0x4ca3dd : config.trackColor);
+      this.graphics.fillRect(-segmentWidth / 2, -segmentHeight / 2, segmentWidth, segmentHeight);
+      this.graphics.fillStyle(0xe9b86c);
+      this.graphics.fillRect(-segmentWidth / 2, -segmentHeight / 2, segmentWidth, 5);
+      this.graphics.restore();
+    });
+    this.status?.setText(`Track pieces: ${this.design.length} · Start pad is included`);
+  }
+}

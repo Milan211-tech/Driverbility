@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { starterDesign } from '../vehicle/parts.js';
 import { createVehicle, resetVehicle } from '../vehicle/createVehicle.js';
 import { createTestTrack, trackWidth } from '../tracks/testTrack.js';
+import { createCustomTrack } from '../tracks/customTrack.js';
 import { drawHazards, getHazardStatus, vehicleTouchesHazard } from '../tracks/hazards.js';
 import { loadVehicleArt, createVehicleArt, updateVehicleArt } from '../vehicle/vehicleArt.js';
 
@@ -22,9 +23,11 @@ export class DriveScene extends Phaser.Scene {
     resize(this.scale.gameSize);
     this.scale.on('resize', resize);
     this.events.once('shutdown', () => this.scale.off('resize', resize));
-    const track = createTestTrack(this);
-    this.hazards = track.hazards;
-    this.hazardGraphics = track.hazardGraphics;
+    const design = this.registry.get('trackDesign');
+    const track = design ? createCustomTrack(this, design) : createTestTrack(this);
+    this.trackWidth = track.width ?? trackWidth;
+    this.hazards = track.hazards ?? [];
+    this.hazardGraphics = track.hazardGraphics ?? this.add.graphics().setVisible(false);
     this.hazardCooldownUntil = 0;
     this.hazardMessage = this.add.text(18, config.height - 110, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold',
@@ -33,7 +36,7 @@ export class DriveScene extends Phaser.Scene {
     this.vehicle = createVehicle(this, this.registry.get('design') ?? starterDesign);
     this.art = createVehicleArt(this, this.vehicle);
     this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R' }, false);
-    this.cameras.main.setBounds(0, -240, trackWidth, 840);
+    this.cameras.main.setBounds(0, -240, this.trackWidth, 840);
     updateVehicleArt(this.art, this.vehicle);
   }
 

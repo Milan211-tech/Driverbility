@@ -3,6 +3,7 @@ import './style.css';
 import { config } from './config.js';
 import { DriveScene } from './scenes/DriveScene.js';
 import { WorkshopScene } from './scenes/WorkshopScene.js';
+import { TrackBuilderScene } from './scenes/TrackBuilderScene.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -12,7 +13,7 @@ const game = new Phaser.Game({
   backgroundColor: '#e8eee6',
   physics: { default: 'matter', matter: { gravity: { y: config.gravity }, enableSleeping: false, positionIterations: 10, velocityIterations: 8 } },
   scale: { mode: Phaser.Scale.RESIZE },
-  scene: [DriveScene, WorkshopScene],
+  scene: [DriveScene, WorkshopScene, TrackBuilderScene],
 });
 
 let activeScene = 'Drive';
@@ -24,17 +25,18 @@ function switchScene(key) {
   game.scene.stop(activeScene);
   game.scene.start(key);
   activeScene = key;
-  for (const [id, scene] of [['drive', 'Drive'], ['workshop', 'Workshop']]) {
+  for (const [id, scene] of [['drive', 'Drive'], ['workshop', 'Workshop'], ['tracks', 'TrackBuilder']]) {
     const button = document.querySelector(`#${id}`);
     button.setAttribute('aria-pressed', String(key === scene));
   }
   document.querySelector('#status').textContent = key === 'Drive'
-    ? 'Take the buggy for a test drive, or open your workshop.'
-    : 'Your workshop is ready for your ideas.';
+    ? 'Take the buggy for a test drive, or open a workshop.'
+    : key === 'Workshop' ? 'Your vehicle workshop is ready.' : 'Build and test a custom track.';
 }
 
 document.querySelector('#drive').onclick = () => switchScene('Drive');
 document.querySelector('#workshop').onclick = () => switchScene('Workshop');
+document.querySelector('#tracks').onclick = () => switchScene('TrackBuilder');
 // Prevent page scrolling while driving, but preserve normal keyboard navigation elsewhere.
 document.querySelector('#game').addEventListener('keydown', event => {
   if (['ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
