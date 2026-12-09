@@ -5,7 +5,7 @@ export const config = {
   gravity: 1.15,
   gridSize: 40,
   workshopMoveSteps: [5, 3, 2, 1, 0.5],
-  editorZoom: { min: 0.5, max: 2.5, step: 0.2 },
+  editorZoom: { min: 0.2, max: 2.5, step: 0.2 },
   trackEditorWidth: 3600,
   trackEditorHeight: 1800,
   trackEditorPanSpeed: 700,
