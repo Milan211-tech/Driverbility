@@ -44,8 +44,16 @@ export function addEditorZoom(scene) {
   out.on('pointerdown', () => setZoom(camera.zoom - config.editorZoom.step));
   into.on('pointerdown', () => setZoom(camera.zoom + config.editorZoom.step));
   reset.on('pointerdown', () => setZoom(1));
-  const wheel = (_pointer, _objects, _deltaX, deltaY) => {
-    setZoom(camera.zoom + (deltaY < 0 ? config.editorZoom.step : -config.editorZoom.step));
+  const wheel = (pointer, _objects, deltaX, deltaY) => {
+    const event = pointer.event;
+    if (event?.ctrlKey || event?.metaKey) {
+      setZoom(camera.zoom + (deltaY < 0 ? config.editorZoom.step : -config.editorZoom.step));
+      return;
+    }
+    const horizontal = deltaX || (event?.shiftKey ? deltaY : 0);
+    const vertical = event?.shiftKey ? 0 : deltaY;
+    camera.scrollX += horizontal / camera.zoom;
+    camera.scrollY += vertical / camera.zoom;
   };
   scene.input.on('wheel', wheel);
   arrange(scene.scale.gameSize);
