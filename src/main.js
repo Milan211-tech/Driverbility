@@ -31,9 +31,9 @@ function switchScene(key) {
   // Return keyboard input to the game: Space must brake, not click a focused tab.
   document.querySelector('#game').focus({ preventScroll: true });
   const search = document.querySelector('#object-search');
-  const searchable = key === 'Workshop' || key === 'TrackBuilder';
+  const searchable = key === 'Workshop' || key === 'TrackBuilder' || key === 'CurveEditor';
   search.style.display = searchable ? 'block' : 'none';
-  search.placeholder = key === 'TrackBuilder' ? 'Search track pieces' : 'Search parts';
+  search.placeholder = key === 'TrackBuilder' ? 'Search track pieces' : key === 'CurveEditor' ? 'Search ramps' : 'Search parts';
   if (key === activeScene) return;
   game.scene.stop(activeScene);
   game.scene.start(key);

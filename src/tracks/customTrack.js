@@ -8,10 +8,13 @@ export function getRampSegments(section) {
   const centerY = section.y * config.gridSize + config.gridSize / 2;
   const steps = 12;
   const curve = section.curve ?? 0;
-  const point = t => ({
-    x: centerX + (t - 0.5) * sectionWidth,
-    y: centerY + Math.tan(-0.22) * (t - 0.5) * sectionWidth + curve * config.gridSize * 2 * Math.sin(Math.PI * t),
-  });
+  const point = t => {
+    let dx = (t - 0.5) * sectionWidth;
+    let dy = Math.tan(-0.22) * dx + curve * config.gridSize * 2 * Math.sin(Math.PI * t);
+    if (section.flipX) dx *= -1;
+    if (section.flipY) dy *= -1;
+    return { x: centerX + dx, y: centerY + dy };
+  };
   return Array.from({ length: steps }, (_, index) => {
     const start = point(index / steps);
     const end = point((index + 1) / steps);

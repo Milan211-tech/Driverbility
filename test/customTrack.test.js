@@ -30,3 +30,12 @@ test('curving a ramp changes its physics segment positions', () => {
   assert.equal(straight.length, curved.length);
   assert.notDeepEqual(curved.map(segment => segment.y), straight.map(segment => segment.y));
 });
+
+test('ramp flips change the segment orientation used by the physics track', () => {
+  const ramp = { type: 'ramp', x: 10, y: 8, curve: 0.4 };
+  const normal = getRampSegments(ramp);
+  const sideways = getRampSegments({ ...ramp, flipX: true });
+  const upsideDown = getRampSegments({ ...ramp, flipY: true });
+  assert.notDeepEqual(sideways.map(segment => segment.x), normal.map(segment => segment.x));
+  assert.notDeepEqual(upsideDown.map(segment => segment.y), normal.map(segment => segment.y));
+});
