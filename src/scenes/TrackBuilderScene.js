@@ -16,12 +16,14 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.selectedType = 'platform';
     this.selectedIndex = null;
     this.origin = { x: 0, y: 0 };
+    this.cameras.main.setBounds(0, 0, config.trackEditorWidth, config.trackEditorHeight);
+    this.panKeys = this.input.keyboard.addKeys({ left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN' }, false);
     this.grid = this.add.graphics();
     this.graphics = this.add.graphics();
     const resize = ({ width, height }) => {
       this.grid.clear().lineStyle(1, 0xd8d1c0);
-      for (let x = 0; x < width; x += config.gridSize) this.grid.lineBetween(x, 0, x, height);
-      for (let y = 0; y < height; y += config.gridSize) this.grid.lineBetween(0, y, width, y);
+      for (let x = 0; x < config.trackEditorWidth; x += config.gridSize) this.grid.lineBetween(x, 0, x, config.trackEditorHeight);
+      for (let y = 0; y < config.trackEditorHeight; y += config.gridSize) this.grid.lineBetween(0, y, config.trackEditorWidth, y);
       this.drawSections();
     };
     resize(this.scale.gameSize);
@@ -58,7 +60,7 @@ export class TrackBuilderScene extends Phaser.Scene {
       }
       const x = Math.round((pointer.worldX - config.gridSize / 2) / config.gridSize);
       const y = Math.round((pointer.worldY - config.gridSize / 2) / config.gridSize);
-      if (x < 0 || x > 28 || y < 4 || y > 14) return;
+      if (x < 0 || x > 84 || y < 4 || y > 39) return;
       if (this.design.some(section => section.x === x && section.y === y)) {
         this.status.setText('A track piece is already there.');
         return;
@@ -74,7 +76,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     });
     this.events.once('shutdown', () => this.input.off('pointerdown'));
     this.drawSections();
-    this.status.setText(`Track pieces: ${this.design.length} · Start pad is included`);
+    this.status.setText(`Track pieces: ${this.design.length} · Arrow keys pan · Start pad included`);
   }
 
   addToolButton(label, x, type) {
@@ -138,6 +140,13 @@ export class TrackBuilderScene extends Phaser.Scene {
       this.graphics.fillRect(-segmentWidth / 2, -segmentHeight / 2, segmentWidth, 5);
       this.graphics.restore();
     });
-    this.status?.setText(`Track pieces: ${this.design.length} · Start pad is included`);
+    this.status?.setText(`Track pieces: ${this.design.length} · Arrow keys pan · Start pad included`);
+  }
+
+  update(_time, delta) {
+    const camera = this.cameras.main;
+    const distance = config.trackEditorPanSpeed * delta / 1000 / camera.zoom;
+    camera.scrollX += (Number(this.panKeys.right.isDown) - Number(this.panKeys.left.isDown)) * distance;
+    camera.scrollY += (Number(this.panKeys.down.isDown) - Number(this.panKeys.up.isDown)) * distance;
   }
 }

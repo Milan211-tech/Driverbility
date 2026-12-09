@@ -22,7 +22,9 @@ export function createCustomTrack(scene, design) {
     const y = section.y * config.gridSize + config.gridSize / 2;
     addSection(scene, graphics, x, y, section.type === 'ramp' ? -0.22 : 0);
   }
-  scene.matter.add.rectangle(-30, 300, 60, 1200, { isStatic: true });
-  scene.matter.add.rectangle(config.width + 30, 300, 60, 1200, { isStatic: true });
-  return { width: config.width };
+  const width = config.trackEditorWidth;
+  const height = config.trackEditorHeight;
+  scene.matter.add.rectangle(-30, height / 2, 60, height + 600, { isStatic: true });
+  scene.matter.add.rectangle(width + 30, height / 2, 60, height + 600, { isStatic: true });
+  return { width, height: height + 240 };
 }

@@ -36,7 +36,7 @@ export class DriveScene extends Phaser.Scene {
     this.vehicle = createVehicle(this, this.registry.get('design') ?? starterDesign);
     this.art = createVehicleArt(this, this.vehicle);
     this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R' }, false);
-    this.cameras.main.setBounds(0, -240, this.trackWidth, 840);
+    this.cameras.main.setBounds(0, -240, this.trackWidth, track.height ?? 840);
     updateVehicleArt(this.art, this.vehicle);
   }
 

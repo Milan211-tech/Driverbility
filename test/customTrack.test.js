@@ -14,8 +14,10 @@ test('custom tracks include a playable start pad and the selected sections', () 
     add: { graphics: () => graphics },
   };
   const track = createCustomTrack(scene, [{ type: 'ramp', x: 10, y: 8 }]);
-  assert.equal(track.width, config.width);
+  assert.equal(track.width, config.trackEditorWidth);
+  assert.equal(track.height, config.trackEditorHeight + 240);
   assert.equal(rectangles.length, 4);
   assert.deepEqual(rectangles[0].slice(0, 4), [240, 560, 440, config.gridSize]);
   assert.equal(rectangles[1][4].angle, -0.22);
+  assert.equal(rectangles[3][0], config.trackEditorWidth + 30);
 });
