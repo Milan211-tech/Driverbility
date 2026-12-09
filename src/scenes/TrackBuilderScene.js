@@ -1,9 +1,7 @@
 import Phaser from 'phaser';
 import { config } from '../config.js';
 import { addEditorZoom } from './editorZoom.js';
-
-const segmentWidth = config.gridSize * 4;
-const segmentHeight = config.gridSize / 2;
+import { drawCustomSection } from '../tracks/customTrack.js';
 
 export class TrackBuilderScene extends Phaser.Scene {
   constructor() { super('TrackBuilder'); }
@@ -53,6 +51,7 @@ export class TrackBuilderScene extends Phaser.Scene {
       }, { index: -1, distance: config.gridSize * 0.6 });
       if (nearest.index !== -1) {
         this.selectedIndex = nearest.index;
+        this.registry.set('curveTrackIndex', nearest.index);
         this.drawSections();
         this.status.setText(`Selected ${this.design[nearest.index].type}`);
         return;
@@ -68,8 +67,9 @@ export class TrackBuilderScene extends Phaser.Scene {
         this.status.setText('This track is full. Delete a piece to add another.');
         return;
       }
-      this.design.push({ type: this.selectedType, x, y });
+      this.design.push({ type: this.selectedType, x, y, ...(this.selectedType === 'ramp' ? { curve: 0 } : {}) });
       this.selectedIndex = this.design.length - 1;
+      this.registry.set('curveTrackIndex', this.selectedIndex);
       this.saveDesign();
       this.drawSections();
     });
@@ -108,12 +108,14 @@ export class TrackBuilderScene extends Phaser.Scene {
     }
     this.design.splice(this.selectedIndex, 1);
     this.selectedIndex = null;
+    this.registry.remove('curveTrackIndex');
     this.saveDesign();
     this.drawSections();
   }
 
   useTestTrack() {
     this.registry.remove('trackDesign');
+    this.registry.remove('curveTrackIndex');
     this.status.setText('Drive now uses the original test track.');
   }
 
@@ -128,17 +130,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.graphics.fillStyle(0xe9b86c);
     this.graphics.fillRect(20, 540, 440, 5);
     this.design.forEach((section, index) => {
-      const x = section.x * config.gridSize + config.gridSize / 2;
-      const y = section.y * config.gridSize + config.gridSize / 2;
-      const angle = section.type === 'ramp' ? -0.22 : 0;
-      this.graphics.save();
-      this.graphics.translateCanvas(x, y);
-      this.graphics.rotateCanvas(angle);
-      this.graphics.fillStyle(index === this.selectedIndex ? 0x4ca3dd : config.trackColor);
-      this.graphics.fillRect(-segmentWidth / 2, -segmentHeight / 2, segmentWidth, segmentHeight);
-      this.graphics.fillStyle(0xe9b86c);
-      this.graphics.fillRect(-segmentWidth / 2, -segmentHeight / 2, segmentWidth, 5);
-      this.graphics.restore();
+      drawCustomSection(this.graphics, section, index === this.selectedIndex ? 0x4ca3dd : config.trackColor);
     });
     this.status?.setText(`Track pieces: ${this.design.length} · Arrow keys pan · Start pad included`);
   }
