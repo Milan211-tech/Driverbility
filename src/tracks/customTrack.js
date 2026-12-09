@@ -6,7 +6,7 @@ const sectionHeight = config.gridSize / 2;
 export function getRampSegments(section) {
   const centerX = section.x * config.gridSize + config.gridSize / 2;
   const centerY = section.y * config.gridSize + config.gridSize / 2;
-  const steps = 12;
+  const steps = 24;
   const curve = section.curve ?? 0;
   const point = t => {
     let dx = (t - 0.5) * sectionWidth;
@@ -22,7 +22,7 @@ export function getRampSegments(section) {
     return {
       x: (start.x + end.x) / 2,
       y: (start.y + end.y) / 2,
-      width: Math.hypot(dx, dy) * 1.04,
+      width: Math.hypot(dx, dy) * 1.02,
       height: sectionHeight,
       angle: Math.atan2(dy, dx),
     };
