@@ -39,7 +39,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.moveStep = 1;
     this.origin = this.gridOrigin(this.scale.width, this.scale.height);
     this.partImages = this.add.group();
-    this.palette = this.add.container(180, 10);
+    this.palette = this.add.container(180, 10).setScrollFactor(0);
     this.add.text(180, 10, 'Choose a part, then click the grid to place it:', {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 7 },
@@ -51,7 +51,6 @@ export class WorkshopScene extends Phaser.Scene {
     this.addPaletteAction('Delete', 400, () => this.deleteSelectedPart());
     this.undoButton = this.addPaletteAction('Undo', 500, () => this.restoreDesign(this.history.undo()));
     this.redoButton = this.addPaletteAction('Redo', 580, () => this.restoreDesign(this.history.redo()));
-    addEditorZoom(this);
     this.add.text(180, 130, 'Move by:', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
@@ -104,6 +103,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.input.off('pointerdown'));
     this.drawParts();
     this.updateHistoryButtons();
+    addEditorZoom(this);
   }
 
   addPaletteButton(label, x, type) {
