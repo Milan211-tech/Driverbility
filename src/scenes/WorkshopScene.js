@@ -10,6 +10,15 @@ export class WorkshopScene extends Phaser.Scene {
 
   preload() { loadVehicleArt(this); }
 
+  gridOrigin(width, height) {
+    const half = config.gridSize / 2;
+    const baselineY = height / 2 + config.gridSize * 2;
+    return {
+      x: Math.floor(width / (2 * config.gridSize)) * config.gridSize + half,
+      y: Math.floor(baselineY / config.gridSize) * config.gridSize + half,
+    };
+  }
+
   create() {
     this.cameras.main.setBackgroundColor('#eee8da');
     const grid = this.add.graphics();
@@ -27,7 +36,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.selectedType = 'frame';
     this.selectedPart = null;
     this.moveStep = 1;
-    this.origin = { x: this.scale.width / 2, y: this.scale.height / 2 + config.gridSize * 2 };
+    this.origin = this.gridOrigin(this.scale.width, this.scale.height);
     this.partImages = this.add.group();
     this.palette = this.add.container(180, 10);
     this.add.text(180, 10, 'Choose a part, then click the grid to place it:', {
@@ -84,10 +93,12 @@ export class WorkshopScene extends Phaser.Scene {
       this.drawParts();
       this.updateHistoryButtons();
     });
-    this.scale.on('resize', ({ width, height }) => {
-      this.origin = { x: width / 2, y: height / 2 + config.gridSize * 2 };
+    const layoutResize = ({ width, height }) => {
+      this.origin = this.gridOrigin(width, height);
       this.drawParts();
-    });
+    };
+    this.scale.on('resize', layoutResize);
+    this.events.once('shutdown', () => this.scale.off('resize', layoutResize));
     this.events.once('shutdown', () => this.input.off('pointerdown'));
     this.drawParts();
     this.updateHistoryButtons();

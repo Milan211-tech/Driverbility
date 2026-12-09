@@ -50,11 +50,26 @@ export function createVehicle(scene, design, origin = config.spawn) {
     });
     return wheel;
   });
-  const wheelOffsets = design.filter(part => part.type === 'wheel').map(part => ({
-    x: part.x * config.gridSize,
-    y: part.y * config.gridSize,
-    rotation: (part.rotation ?? 0) * Math.PI / 180,
+  const wheelParts = design.filter(part => part.type === 'wheel');
+  const wheelOffsets = wheels.map((wheel, index) => ({
+    x: wheel.position.x - chassis.position.x,
+    y: wheel.position.y - chassis.position.y,
+    rotation: (wheelParts[index].rotation ?? 0) * Math.PI / 180,
   }));
   wheels.forEach((wheel, index) => Body.setAngle(wheel, wheelOffsets[index].rotation));
   return { chassis, wheels, blockOffsets, slopeShapes, wheelOffsets };
+}
+
+export function resetVehicle(vehicle, Body, origin = config.spawn) {
+  Body.setPosition(vehicle.chassis, origin);
+  Body.setAngle(vehicle.chassis, 0);
+  Body.setVelocity(vehicle.chassis, { x: 0, y: 0 });
+  Body.setAngularVelocity(vehicle.chassis, 0);
+  vehicle.wheels.forEach((wheel, index) => {
+    const offset = vehicle.wheelOffsets[index];
+    Body.setPosition(wheel, { x: origin.x + offset.x, y: origin.y + offset.y });
+    Body.setAngle(wheel, offset.rotation);
+    Body.setVelocity(wheel, { x: 0, y: 0 });
+    Body.setAngularVelocity(wheel, 0);
+  });
 }

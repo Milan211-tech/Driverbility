@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { createVehicle } from '../src/vehicle/createVehicle.js';
+import { createVehicle, resetVehicle } from '../src/vehicle/createVehicle.js';
 import { starterDesign } from '../src/vehicle/parts.js';
 import { config } from '../src/config.js';
 
@@ -64,4 +64,17 @@ test('vehicles build at half-block workshop positions', () => {
   assert.ok(vehicle.chassis.position.x > config.spawn.x);
   for (let frame = 0; frame < 60; frame++) Engine.update(engine, 1000 / 60);
   assert.ok(Number.isFinite(vehicle.chassis.position.x));
+});
+
+test('hazard reset restores each wheel at its chassis attachment point', () => {
+  const design = [...starterDesign, { type: 'slope', x: 2, y: 0 }];
+  const { vehicle } = makeSimulation(design);
+  const target = { x: 700, y: 350 };
+  resetVehicle(vehicle, Body, target);
+  assert.equal(vehicle.chassis.position.x, target.x);
+  assert.equal(vehicle.chassis.position.y, target.y);
+  vehicle.wheels.forEach((wheel, index) => {
+    assert.ok(Math.abs(wheel.position.x - target.x - vehicle.wheelOffsets[index].x) < 1e-8);
+    assert.ok(Math.abs(wheel.position.y - target.y - vehicle.wheelOffsets[index].y) < 1e-8);
+  });
 });

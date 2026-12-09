@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { config } from '../config.js';
 import { starterDesign } from '../vehicle/parts.js';
-import { createVehicle } from '../vehicle/createVehicle.js';
+import { createVehicle, resetVehicle } from '../vehicle/createVehicle.js';
 import { createTestTrack, trackWidth } from '../tracks/testTrack.js';
 import { drawHazards, getHazardStatus, vehicleTouchesHazard } from '../tracks/hazards.js';
 import { loadVehicleArt, createVehicleArt, updateVehicleArt } from '../vehicle/vehicleArt.js';
@@ -46,16 +46,7 @@ export class DriveScene extends Phaser.Scene {
     if (time >= this.hazardCooldownUntil) {
       const hazard = this.hazards.find(item => getHazardStatus(item, time).active && vehicleTouchesHazard(this.vehicle, item));
       if (hazard) {
-        Body.setPosition(chassis, config.spawn);
-        Body.setAngle(chassis, 0);
-        Body.setVelocity(chassis, { x: 0, y: 0 });
-        Body.setAngularVelocity(chassis, 0);
-        wheels.forEach((wheel, index) => {
-          const offset = this.vehicle.wheelOffsets[index];
-          Body.setPosition(wheel, { x: config.spawn.x + offset.x, y: config.spawn.y + offset.y });
-          Body.setVelocity(wheel, { x: 0, y: 0 });
-          Body.setAngularVelocity(wheel, 0);
-        });
+        resetVehicle(this.vehicle, Body);
         this.hazardCooldownUntil = time + 1200;
         this.hazardMessageUntil = time + 1400;
         this.hazardMessage.setText(hazard.type === 'laser' ? 'Laser hit! Back to the start.' : 'Lightning strike! Back to the start.').setVisible(true);
