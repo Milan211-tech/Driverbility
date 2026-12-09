@@ -13,6 +13,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     if (savedDesign === undefined) this.registry.set('trackDesign', []);
     this.selectedType = 'platform';
     this.selectedIndex = null;
+    this.toolButtons = new Map();
     this.origin = { x: 0, y: 0 };
     this.cameras.main.setBounds(0, 0, config.trackEditorWidth, config.trackEditorHeight);
     this.panKeys = this.input.keyboard.addKeys({ left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN' }, false);
@@ -41,6 +42,14 @@ export class TrackBuilderScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
     }).setScrollFactor(0).setDepth(10);
+    this.searchInput = document.querySelector('#object-search');
+    this.filterTools = () => {
+      const query = this.searchInput.value.trim().toLowerCase();
+      for (const [type, button] of this.toolButtons) button.setVisible(type.includes(query));
+    };
+    this.searchInput.addEventListener('input', this.filterTools);
+    this.events.once('shutdown', () => this.searchInput.removeEventListener('input', this.filterTools));
+    this.filterTools();
     this.input.on('pointerdown', pointer => {
       if (pointer.button !== 0 || pointer.y < 130) return;
       const nearest = this.design.reduce((best, section, index) => {
@@ -90,6 +99,7 @@ export class TrackBuilderScene extends Phaser.Scene {
       this.status.setText(`${label} selected`);
     });
     this.palette.add(button);
+    this.toolButtons.set(type, button);
   }
 
   addActionButton(label, x, action) {

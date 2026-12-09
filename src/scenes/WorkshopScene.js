@@ -37,6 +37,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.selectedType = 'frame';
     this.selectedPart = null;
     this.moveStep = 1;
+    this.placeButtons = new Map();
     this.origin = this.gridOrigin(this.scale.width, this.scale.height);
     this.partImages = this.add.group();
     this.palette = this.add.container(180, 10).setScrollFactor(0);
@@ -64,6 +65,14 @@ export class WorkshopScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
     }).setScrollFactor(0).setDepth(10);
+    this.searchInput = document.querySelector('#object-search');
+    this.filterParts = () => {
+      const query = this.searchInput.value.trim().toLowerCase();
+      for (const [type, button] of this.placeButtons) button.setVisible(type.includes(query));
+    };
+    this.searchInput.addEventListener('input', this.filterParts);
+    this.events.once('shutdown', () => this.searchInput.removeEventListener('input', this.filterParts));
+    this.filterParts();
 
     this.input.on('pointerdown', pointer => {
       if (pointer.button !== 0 || pointer.y < 170) return;
@@ -118,6 +127,7 @@ export class WorkshopScene extends Phaser.Scene {
       this.help.setText(`${label} selected`);
     });
     this.palette.add(button);
+    this.placeButtons.set(type, button);
   }
 
   addPaletteAction(label, x, action) {

@@ -8,7 +8,10 @@ button { font: inherit; font-size: 14px; font-weight: 650; color: inherit; paddi
 button:hover { background: #e7dcc3; }
 button[aria-pressed="true"] { background: #e9bd50; }
 button:focus-visible { outline: 3px solid #b46a3c; outline-offset: 2px; }
+#object-search { display: none; width: 190px; min-width: 120px; padding: 8px 10px; border: 1px solid #6f665555; border-radius: 6px; background: #fffdf6; color: inherit; font: inherit; font-size: 14px; }
+#object-search:focus-visible { outline: 3px solid #b46a3c; outline-offset: 2px; }
 #game:focus-visible { outline: none; }
 .controls { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); margin: 0; padding: 8px 12px; border-radius: 6px; background: #fff9e9cf; font-size: 12px; pointer-events: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 700px) { nav { flex-wrap: wrap; max-width: calc(100vw - 32px); } #object-search { flex: 1; } }
 @media (max-width: 500px) { button { padding: 10px 12px; } .controls { font-size: 11px; } }
