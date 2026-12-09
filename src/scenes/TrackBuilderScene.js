@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { config } from '../config.js';
+import { addEditorZoom } from './editorZoom.js';
 
 const segmentWidth = config.gridSize * 4;
 const segmentHeight = config.gridSize / 2;
@@ -36,6 +37,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.addToolButton('Ramp', 110, 'ramp');
     this.addActionButton('Delete', 220, () => this.deleteSelected());
     this.addActionButton('Use Test Track', 330, () => this.useTestTrack());
+    addEditorZoom(this);
     this.status = this.add.text(180, 88, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },

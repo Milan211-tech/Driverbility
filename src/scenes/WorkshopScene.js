@@ -4,6 +4,7 @@ import { starterDesign, slopeVertices } from '../vehicle/parts.js';
 import { validateDesign } from '../vehicle/design.js';
 import { createDesignHistory } from '../vehicle/designHistory.js';
 import { loadVehicleArt } from '../vehicle/vehicleArt.js';
+import { addEditorZoom } from './editorZoom.js';
 
 export class WorkshopScene extends Phaser.Scene {
   constructor() { super('Workshop'); }
@@ -50,6 +51,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.addPaletteAction('Delete', 400, () => this.deleteSelectedPart());
     this.undoButton = this.addPaletteAction('Undo', 500, () => this.restoreDesign(this.history.undo()));
     this.redoButton = this.addPaletteAction('Redo', 580, () => this.restoreDesign(this.history.redo()));
+    addEditorZoom(this);
     this.add.text(180, 130, 'Move by:', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },

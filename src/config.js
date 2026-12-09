@@ -5,6 +5,7 @@ export const config = {
   gravity: 1.15,
   gridSize: 40,
   workshopMoveSteps: [5, 3, 2, 1, 0.5],
+  editorZoom: { min: 0.5, max: 2.5, step: 0.2 },
   spawn: { x: 220, y: 440 },
   motorAcceleration: 0.045,
   maxWheelSpeed: 0.28,
