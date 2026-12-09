@@ -8,7 +8,8 @@
   </head>
   <body>
     <div id="game" tabindex="0" role="application" aria-label="Vehicle Lab. A and D or arrows drive, Space brakes, R resets. Escape releases focus."></div>
-    <nav aria-label="Game actions">
+    <button id="menu-toggle" type="button" aria-controls="game-menu" aria-expanded="false" aria-label="Open game menu">☰</button>
+    <nav id="game-menu" aria-label="Game actions">
       <button id="drive" aria-pressed="true">Drive</button>
       <button id="workshop" aria-pressed="false">Workshop</button>
       <button id="tracks" aria-pressed="false">Build Track</button>

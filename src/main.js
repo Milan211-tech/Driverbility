@@ -18,6 +18,14 @@ const game = new Phaser.Game({
 });
 
 let activeScene = 'Drive';
+const gameMenu = document.querySelector('#game-menu');
+const menuToggle = document.querySelector('#menu-toggle');
+
+menuToggle.onclick = () => {
+  const isOpen = gameMenu.classList.toggle('open');
+  menuToggle.setAttribute('aria-expanded', String(isOpen));
+  menuToggle.setAttribute('aria-label', isOpen ? 'Close game menu' : 'Open game menu');
+};
 
 function switchScene(key) {
   // Return keyboard input to the game: Space must brake, not click a focused tab.
