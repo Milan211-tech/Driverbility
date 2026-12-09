@@ -4,6 +4,7 @@ export const config = {
   height: 600,
   gravity: 1.15,
   gridSize: 40,
+  workshopMoveSteps: [5, 3, 2, 1, 0.5],
   spawn: { x: 220, y: 440 },
   motorAcceleration: 0.045,
   maxWheelSpeed: 0.28,

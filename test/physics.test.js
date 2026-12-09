@@ -57,3 +57,11 @@ test('slope pieces join the chassis and remain stable during simulation', () => 
   assert.ok(Number.isFinite(vehicle.chassis.position.x));
   assert.ok(Number.isFinite(vehicle.chassis.angle));
 });
+
+test('vehicles build at half-block workshop positions', () => {
+  const design = starterDesign.map(part => ({ ...part, x: part.x + 0.5 }));
+  const { engine, vehicle } = makeSimulation(design);
+  assert.ok(vehicle.chassis.position.x > config.spawn.x);
+  for (let frame = 0; frame < 60; frame++) Engine.update(engine, 1000 / 60);
+  assert.ok(Number.isFinite(vehicle.chassis.position.x));
+});

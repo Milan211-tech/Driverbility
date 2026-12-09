@@ -26,6 +26,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.history = createDesignHistory(this.design, config.workshopHistoryLimit);
     this.selectedType = 'frame';
     this.selectedPart = null;
+    this.moveStep = 1;
     this.origin = { x: this.scale.width / 2, y: this.scale.height / 2 + config.gridSize * 2 };
     this.partImages = this.add.group();
     this.palette = this.add.container(180, 10);
@@ -40,22 +41,36 @@ export class WorkshopScene extends Phaser.Scene {
     this.addPaletteAction('Delete', 400, () => this.deleteSelectedPart());
     this.undoButton = this.addPaletteAction('Undo', 500, () => this.restoreDesign(this.history.undo()));
     this.redoButton = this.addPaletteAction('Redo', 580, () => this.restoreDesign(this.history.redo()));
+    this.add.text(180, 130, 'Move by:', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
+      backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
+    }).setScrollFactor(0).setDepth(10);
+    this.moveStepButtons = config.workshopMoveSteps.map((step, index) => this.addMoveStepButton(step, 265 + index * 55));
+    this.addMoveButton('←', 550, -1, 0);
+    this.addMoveButton('→', 590, 1, 0);
+    this.addMoveButton('↑', 630, 0, -1);
+    this.addMoveButton('↓', 670, 0, 1);
     this.help = this.add.text(180, 88, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
     }).setScrollFactor(0).setDepth(10);
 
     this.input.on('pointerdown', pointer => {
-      if (pointer.button !== 0 || pointer.y < 130) return;
-      const x = Math.round((pointer.worldX - this.origin.x) / config.gridSize);
-      const y = Math.round((pointer.worldY - this.origin.y) / config.gridSize);
-      const selectedIndex = this.design.findIndex(part => part.x === x && part.y === y);
+      if (pointer.button !== 0 || pointer.y < 170) return;
+      const selectedIndex = this.design.reduce((nearest, part, index) => {
+        const x = this.origin.x + part.x * config.gridSize;
+        const y = this.origin.y + part.y * config.gridSize;
+        const distance = Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, x, y);
+        return distance < nearest.distance ? { index, distance } : nearest;
+      }, { index: -1, distance: config.gridSize * 0.6 }).index;
       if (selectedIndex !== -1) {
         this.selectedPart = selectedIndex;
         this.drawParts();
         this.help.setText(`Selected ${this.design[selectedIndex].type} · Rotation ${this.design[selectedIndex].rotation ?? 0}°`);
         return;
       }
+      const x = Math.round((pointer.worldX - this.origin.x) / config.gridSize);
+      const y = Math.round((pointer.worldY - this.origin.y) / config.gridSize);
       const candidate = [...this.design, { type: this.selectedType, x, y, rotation: 0 }];
       const error = validateDesign(candidate);
       if (error) {
@@ -100,6 +115,50 @@ export class WorkshopScene extends Phaser.Scene {
     button.on('pointerdown', action);
     this.palette.add(button);
     return button;
+  }
+
+  addMoveStepButton(step, x) {
+    const button = this.add.text(x, 130, `${step}`, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
+      backgroundColor: step === this.moveStep ? '#e9bd50' : '#fff9e9',
+      padding: { x: 9, y: 6 },
+    }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    button.on('pointerdown', () => {
+      this.moveStep = step;
+      this.moveStepButtons.forEach(item => item.setBackgroundColor(Number(item.text) === step ? '#e9bd50' : '#fff9e9'));
+      this.help.setText(`Move step set to ${step} block${step === 1 ? '' : 's'}`);
+    });
+    return button;
+  }
+
+  addMoveButton(label, x, dx, dy) {
+    const button = this.add.text(x, 130, label, {
+      fontFamily: 'system-ui, sans-serif', fontSize: '16px', color: '#263f36',
+      backgroundColor: '#fff9e9', padding: { x: 9, y: 5 },
+    }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    button.on('pointerdown', () => this.moveSelectedPart(dx, dy));
+  }
+
+  moveSelectedPart(dx, dy) {
+    if (this.selectedPart === null) {
+      this.help.setText('Click a part to select it before moving.');
+      return;
+    }
+    const candidate = this.design.map(part => ({ ...part }));
+    const part = candidate[this.selectedPart];
+    part.x = Math.round((part.x + dx * this.moveStep) * 2) / 2;
+    part.y = Math.round((part.y + dy * this.moveStep) * 2) / 2;
+    const error = validateDesign(candidate);
+    if (error) {
+      this.help.setText(error);
+      return;
+    }
+    this.design = candidate;
+    this.history.record(this.design);
+    this.registry.set('design', this.design.map(item => ({ ...item })));
+    this.drawParts();
+    this.updateHistoryButtons();
+    this.help.setText(`Moved ${part.type} to ${part.x}, ${part.y}`);
   }
 
   restoreDesign(design) {

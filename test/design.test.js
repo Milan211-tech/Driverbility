@@ -24,3 +24,8 @@ test('allows quarter-turn rotation and rejects unsupported angles', () => {
   assert.equal(validateDesign([...starterDesign, { type: 'slope', x: 2, y: 0, rotation: 90 }]), null);
   assert.match(validateDesign([...starterDesign, { type: 'slope', x: 2, y: 0, rotation: 45 }]), /quarter turns/);
 });
+test('allows half-block positions while keeping the vehicle connected', () => {
+  const shiftedDesign = starterDesign.map(part => ({ ...part, x: part.x + 0.5 }));
+  assert.equal(validateDesign(shiftedDesign), null);
+  assert.match(validateDesign([...starterDesign, { type: 'frame', x: 0.25, y: 0 }]), /half-block positions/);
+});
