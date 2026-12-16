@@ -75,6 +75,7 @@ export class DriveScene extends Phaser.Scene {
     const { Body } = Phaser.Physics.Matter.Matter;
     if (Phaser.Input.Keyboard.JustDown(this.keys.reset)) { this.scene.restart(); return; }
     const { chassis, wheels } = this.vehicle;
+    const engine = config.engines[this.registry.get('engineType')] ?? config.engines.standard;
     if (vehicleFellBelowTrack(this.vehicle, this.fallY)) {
       resetVehicle(this.vehicle, Body);
       resetPickupsForRespawn(this.pickups);
@@ -92,7 +93,7 @@ export class DriveScene extends Phaser.Scene {
       this.gas = Math.max(0, this.gas - config.powerups.ghostGasUsePerSecond * delta / 1000);
       if (this.gas === 0) this.ghostActive = false;
     }
-    this.gas = drainGasWhileMoving(this.gas, delta, chassis.speed);
+    this.gas = drainGasWhileMoving(this.gas, delta, chassis.speed, engine.driveGasUsePerSecond);
     if (this.gas === 0) this.ghostActive = false;
     drawHazards(this.hazardGraphics, this.hazards, time);
     if (time >= this.hazardMessageUntil) this.hazardMessage.setVisible(false);
@@ -111,8 +112,8 @@ export class DriveScene extends Phaser.Scene {
     for (const wheel of wheels) {
       if (this.keys.brake.isDown) Body.setAngularVelocity(wheel, wheel.angularVelocity * config.brakeStrength);
       else if (direction) Body.setAngularVelocity(wheel, Phaser.Math.Clamp(
-        wheel.angularVelocity + direction * config.motorAcceleration * Math.min(delta, 33) / 16.67,
-        -config.maxWheelSpeed, config.maxWheelSpeed,
+        wheel.angularVelocity + direction * engine.motorAcceleration * Math.min(delta, 33) / 16.67,
+        -engine.maxWheelSpeed, engine.maxWheelSpeed,
       ));
     }
     this.cameras.main.centerOn(chassis.position.x + 180, Math.min(350, chassis.position.y - 100));

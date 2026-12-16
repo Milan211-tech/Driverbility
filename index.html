@@ -16,7 +16,13 @@
       <button id="curves" aria-pressed="false">Curve Editor</button>
       <input id="object-search" type="search" placeholder="Search objects" aria-label="Search objects you can place" />
       <details id="powerup-settings">
-        <summary>Power-up settings</summary>
+        <summary>Driving and power-up settings</summary>
+        <label for="engine-type">Engine</label>
+        <select id="engine-type">
+          <option value="economy">Economy - slower, less fuel</option>
+          <option value="standard" selected>Standard - balanced</option>
+          <option value="sport">Sport - faster, more fuel</option>
+        </select>
         <label for="starting-gas">Starting gas on custom tracks: <output id="starting-gas-value">50%</output></label>
         <input id="starting-gas" type="range" min="0" max="100" step="5" value="50" />
         <p>The tutorial always starts with a full tank.</p>

@@ -57,3 +57,13 @@ test('fuel drains slowly only while the car is moving', () => {
   assert.equal(drainGasWhileMoving(gas, 1000, 1), gas - config.powerups.driveGasUsePerSecond);
   assert.equal(drainGasWhileMoving(1, 2000, 1), 0);
 });
+
+test('engine choices trade speed for fuel use', () => {
+  const { economy, standard, sport } = config.engines;
+  assert.ok(economy.maxWheelSpeed < standard.maxWheelSpeed);
+  assert.ok(standard.maxWheelSpeed < sport.maxWheelSpeed);
+  assert.ok(economy.driveGasUsePerSecond < standard.driveGasUsePerSecond);
+  assert.ok(standard.driveGasUsePerSecond < sport.driveGasUsePerSecond);
+  assert.equal(drainGasWhileMoving(100, 1000, 1, economy.driveGasUsePerSecond), 99.5);
+  assert.equal(drainGasWhileMoving(100, 1000, 1, sport.driveGasUsePerSecond), 97);
+});

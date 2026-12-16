@@ -29,9 +29,9 @@ export function refillGas(currentGas) {
   return Math.min(config.powerups.maxGas, currentGas + config.powerups.gasCanAmount);
 }
 
-export function drainGasWhileMoving(currentGas, delta, speed) {
+export function drainGasWhileMoving(currentGas, delta, speed, usePerSecond = config.powerups.driveGasUsePerSecond) {
   if (!Number.isFinite(speed) || speed <= config.powerups.gasMovementThreshold) return currentGas;
-  return Math.max(0, currentGas - config.powerups.driveGasUsePerSecond * delta / 1000);
+  return Math.max(0, currentGas - usePerSecond * delta / 1000);
 }
 
 export function vehicleTouchesPickup(vehicle, pickup) {

@@ -12,6 +12,11 @@ export const config = {
   spawn: { x: 220, y: 440 },
   motorAcceleration: 0.045,
   maxWheelSpeed: 0.28,
+  engines: {
+    economy: { label: 'Economy', motorAcceleration: 0.025, maxWheelSpeed: 0.18, driveGasUsePerSecond: 0.5 },
+    standard: { label: 'Standard', motorAcceleration: 0.045, maxWheelSpeed: 0.28, driveGasUsePerSecond: 1.5 },
+    sport: { label: 'Sport', motorAcceleration: 0.06, maxWheelSpeed: 0.38, driveGasUsePerSecond: 3 },
+  },
   brakeStrength: 0.82,
   wheelRadius: 23,
   workshopHistoryLimit: 50,
