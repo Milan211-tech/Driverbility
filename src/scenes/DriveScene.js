@@ -6,7 +6,7 @@ import { createTestTrack, trackWidth } from '../tracks/testTrack.js';
 import { createCustomTrack } from '../tracks/customTrack.js';
 import { vehicleFellBelowTrack } from '../tracks/trackSession.js';
 import { drawHazards, getHazardStatus, vehicleTouchesHazard } from '../tracks/hazards.js';
-import { drawTrackPickup, getStartingGas, launchVehicleWithSpring, resetPickupsForRespawn, vehicleTouchesPickup } from '../tracks/pickups.js';
+import { drawTrackPickup, getStartingGas, launchVehicleWithSpring, refillGas, resetPickupsForRespawn, vehicleTouchesPickup } from '../tracks/pickups.js';
 import { loadVehicleArt, createVehicleArt, updateVehicleArt } from '../vehicle/vehicleArt.js';
 
 export class DriveScene extends Phaser.Scene {
@@ -42,6 +42,9 @@ export class DriveScene extends Phaser.Scene {
     this.springHintText = document.querySelector('#spring-hint-text');
     this.springHint.hidden = true;
     this.events.once('shutdown', () => { this.springHint.hidden = true; });
+    this.gasHint = document.querySelector('#gas-hint');
+    this.gasHint.hidden = true;
+    this.events.once('shutdown', () => { this.gasHint.hidden = true; });
     this.isTutorial = !design;
     this.gas = getStartingGas(this.isTutorial, this.registry.get('startingGas'));
     this.powerupStatus = this.add.text(18, 18, '', {
@@ -49,7 +52,7 @@ export class DriveScene extends Phaser.Scene {
       color: '#183d49', backgroundColor: '#e8ffffdc', padding: { x: 10, y: 7 },
     }).setScrollFactor(0).setDepth(20);
     this.tutorialHelp = this.isTutorial ? this.add.text(18, 58,
-      'Tutorial: A/D or arrows drive; Space brakes; R resets.\nSpring: collect it to store, then press C to jump.\nGhost: collect it; G toggles invincibility.\nGas cans refill your tank. Tutorial starts at 100%.', {
+      'Tutorial: A/D or arrows drive; Space brakes; R resets.\nSpring: collect it to store, then press C to jump.\nGhost: collect it; G toggles invincibility.\nGas cans: approach and press F to refill 50%. Tutorial starts at 100%.', {
         fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: '#263f36',
         backgroundColor: '#fff9e9e8', padding: { x: 10, y: 8 },
       }).setScrollFactor(0).setDepth(20) : null;
@@ -61,7 +64,7 @@ export class DriveScene extends Phaser.Scene {
     }).setScrollFactor(0).setDepth(20).setVisible(false);
     this.vehicle = createVehicle(this, this.registry.get('design') ?? starterDesign);
     this.art = createVehicleArt(this, this.vehicle);
-    this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R', ghost: 'G', spring: 'C' }, false);
+    this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R', ghost: 'G', spring: 'C', refuel: 'F' }, false);
     this.cameras.main.setBounds(0, -240, this.trackWidth, track.height ?? 840);
     updateVehicleArt(this.art, this.vehicle);
     this.updatePowerupStatus();
@@ -130,10 +133,14 @@ export class DriveScene extends Phaser.Scene {
   }
 
   collectPickups() {
-    const { Body } = Phaser.Physics.Matter.Matter;
+    let nearGasCan = false;
     for (const pickup of this.pickups) {
-      if (pickup.collected || (pickup.type === 'gas' && this.gas >= config.powerups.maxGas)
-        || !vehicleTouchesPickup(this.vehicle, pickup)) continue;
+      if (pickup.collected || !vehicleTouchesPickup(this.vehicle, pickup)) continue;
+      if (pickup.type === 'gas') {
+        if (this.gas >= config.powerups.maxGas) continue;
+        nearGasCan = true;
+        if (!Phaser.Input.Keyboard.JustDown(this.keys.refuel)) continue;
+      }
       pickup.collected = true;
       pickup.visual.setVisible(false);
       if (pickup.type === 'spring') {
@@ -145,9 +152,10 @@ export class DriveScene extends Phaser.Scene {
         this.ghostUnlocked = true;
         this.gas = Math.min(config.powerups.maxGas, this.gas + config.powerups.ghostPickupGas);
       } else {
-        this.gas = Math.min(config.powerups.maxGas, this.gas + config.powerups.gasCanAmount);
+        this.gas = refillGas(this.gas);
       }
     }
+    this.gasHint.hidden = !nearGasCan || this.gas >= config.powerups.maxGas;
   }
 
   updatePowerupStatus() {

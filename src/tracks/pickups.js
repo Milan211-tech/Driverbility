@@ -25,6 +25,10 @@ export function resetPickupsForRespawn(pickups) {
   }
 }
 
+export function refillGas(currentGas) {
+  return Math.min(config.powerups.maxGas, currentGas + config.powerups.gasCanAmount);
+}
+
 export function vehicleTouchesPickup(vehicle, pickup) {
   const radius = config.powerups.pickupRadius;
   const overlaps = bounds => bounds.max.x >= pickup.x - radius

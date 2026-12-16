@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { config } from '../src/config.js';
-import { getStartingGas, isPickupType, resetPickupsForRespawn, vehicleTouchesPickup } from '../src/tracks/pickups.js';
+import { getStartingGas, isPickupType, refillGas, resetPickupsForRespawn, vehicleTouchesPickup } from '../src/tracks/pickups.js';
 
 test('spring, ghost device and gas can are recognized as collectible track objects', () => {
   assert.equal(isPickupType('spring'), true);
@@ -40,4 +40,12 @@ test('every collected pickup becomes available again after respawning', () => {
   resetPickupsForRespawn(pickups);
 
   assert.ok(pickups.every(pickup => !pickup.collected && pickup.visual.visible));
+});
+
+test('one gas can refills half a tank and never goes above full', () => {
+  assert.equal(config.powerups.gasCanAmount, 50);
+  assert.equal(refillGas(0), 50);
+  assert.equal(refillGas(25), 75);
+  assert.equal(refillGas(75), 100);
+  assert.equal(refillGas(100), 100);
 });
