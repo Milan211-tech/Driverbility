@@ -12,6 +12,12 @@ export function getStartingGas(isTutorial, selectedGas) {
   return Math.max(0, Math.min(config.powerups.maxGas, gas));
 }
 
+export function launchVehicleWithSpring(vehicle, Body) {
+  for (const body of [vehicle.chassis, ...vehicle.wheels]) {
+    Body.setVelocity(body, { x: body.velocity.x, y: config.powerups.springJumpVelocity });
+  }
+}
+
 export function vehicleTouchesPickup(vehicle, pickup) {
   const radius = config.powerups.pickupRadius;
   const overlaps = bounds => bounds.max.x >= pickup.x - radius

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { createVehicle, resetVehicle } from '../src/vehicle/createVehicle.js';
 import { starterDesign } from '../src/vehicle/parts.js';
 import { config } from '../src/config.js';
+import { launchVehicleWithSpring } from '../src/tracks/pickups.js';
 
 const require = createRequire(import.meta.url);
 const base = 'phaser/src/physics/matter-js/lib/';
@@ -52,9 +53,7 @@ test('powered wheels move the attached chassis forward', () => {
 test('spring boost can lift the complete buggy above the first laser', () => {
   const { engine, vehicle } = makeSimulation();
   for (let frame = 0; frame < 600; frame++) Engine.update(engine, 1000 / 60);
-  for (const body of [vehicle.chassis, ...vehicle.wheels]) {
-    Body.setVelocity(body, { x: body.velocity.x, y: config.powerups.springJumpVelocity });
-  }
+  launchVehicleWithSpring(vehicle, Body);
   for (let frame = 0; frame < 40; frame++) Engine.update(engine, 1000 / 60);
 
   const laserTop = config.hazards.laser.y - config.hazards.laser.height / 2;
