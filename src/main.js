@@ -25,6 +25,28 @@ const menuToggle = document.querySelector('#menu-toggle');
 const garageName = document.querySelector('#garage-name');
 const garageCars = document.querySelector('#garage-cars');
 const garageStatus = document.querySelector('#garage-status');
+const startingGas = document.querySelector('#starting-gas');
+const startingGasValue = document.querySelector('#starting-gas-value');
+
+try {
+  const savedStartingGas = Number(localStorage.getItem('vehicle-lab-starting-gas'));
+  if (Number.isFinite(savedStartingGas) && localStorage.getItem('vehicle-lab-starting-gas') !== null) {
+    startingGas.value = String(Math.max(0, Math.min(config.powerups.maxGas, savedStartingGas)));
+  }
+} catch { /* Use the default if browser storage is unavailable. */ }
+
+function updateStartingGas() {
+  const value = Number(startingGas.value);
+  startingGasValue.value = `${value}%`;
+  game.registry.set('startingGas', value);
+}
+
+updateStartingGas();
+startingGas.addEventListener('input', () => {
+  updateStartingGas();
+  try { localStorage.setItem('vehicle-lab-starting-gas', startingGas.value); }
+  catch { /* The selected value still applies until the page is reloaded. */ }
+});
 
 function renderGarage() {
   garageCars.replaceChildren();

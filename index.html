@@ -15,6 +15,12 @@
       <button id="tracks" aria-pressed="false">Build Track</button>
       <button id="curves" aria-pressed="false">Curve Editor</button>
       <input id="object-search" type="search" placeholder="Search objects" aria-label="Search objects you can place" />
+      <details id="powerup-settings">
+        <summary>Power-up settings</summary>
+        <label for="starting-gas">Starting gas on custom tracks: <output id="starting-gas-value">50%</output></label>
+        <input id="starting-gas" type="range" min="0" max="100" step="5" value="50" />
+        <p>The tutorial always starts with a full tank.</p>
+      </details>
       <details id="garage">
         <summary>Garage</summary>
         <label for="garage-name">Save the current car</label>

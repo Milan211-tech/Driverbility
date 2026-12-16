@@ -6,7 +6,7 @@ import { createTestTrack, trackWidth } from '../tracks/testTrack.js';
 import { createCustomTrack } from '../tracks/customTrack.js';
 import { vehicleFellBelowTrack } from '../tracks/trackSession.js';
 import { drawHazards, getHazardStatus, vehicleTouchesHazard } from '../tracks/hazards.js';
-import { drawTrackPickup, vehicleTouchesPickup } from '../tracks/pickups.js';
+import { drawTrackPickup, getStartingGas, vehicleTouchesPickup } from '../tracks/pickups.js';
 import { loadVehicleArt, createVehicleArt, updateVehicleArt } from '../vehicle/vehicleArt.js';
 
 export class DriveScene extends Phaser.Scene {
@@ -37,11 +37,17 @@ export class DriveScene extends Phaser.Scene {
     });
     this.ghostUnlocked = false;
     this.ghostActive = false;
-    this.gas = 0;
+    this.isTutorial = !design;
+    this.gas = getStartingGas(this.isTutorial, this.registry.get('startingGas'));
     this.powerupStatus = this.add.text(18, 18, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px', fontStyle: 'bold',
       color: '#183d49', backgroundColor: '#e8ffffdc', padding: { x: 10, y: 7 },
     }).setScrollFactor(0).setDepth(20);
+    this.tutorialHelp = this.isTutorial ? this.add.text(18, 58,
+      'Tutorial: A/D or arrows drive; Space brakes; R resets.\nSpring: collect it to jump over the laser.\nGhost: collect it; G toggles invincibility.\nGas cans refill your tank. Tutorial starts at 100%.', {
+        fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: '#263f36',
+        backgroundColor: '#fff9e9e8', padding: { x: 10, y: 8 },
+      }).setScrollFactor(0).setDepth(20) : null;
     this.hazardGraphics = track.hazardGraphics ?? this.add.graphics().setVisible(false);
     this.hazardCooldownUntil = 0;
     this.hazardMessage = this.add.text(18, config.height - 110, '', {

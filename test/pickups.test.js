@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { config } from '../src/config.js';
-import { isPickupType, vehicleTouchesPickup } from '../src/tracks/pickups.js';
+import { getStartingGas, isPickupType, vehicleTouchesPickup } from '../src/tracks/pickups.js';
 
 test('spring, ghost device and gas can are recognized as collectible track objects', () => {
   assert.equal(isPickupType('spring'), true);
@@ -19,4 +19,12 @@ test('pickup overlap includes the car chassis and wheels', () => {
   assert.equal(vehicleTouchesPickup(vehicle, { x: 80, y: 120 }), true);
   assert.equal(vehicleTouchesPickup(vehicle, { x: 250, y: 250 }), false);
   assert.equal(config.powerups.maxGas, 100);
+});
+
+test('tutorial starts full while custom tracks use the selected starting gas', () => {
+  assert.equal(getStartingGas(true, 20), 100);
+  assert.equal(getStartingGas(false, 35), 35);
+  assert.equal(getStartingGas(false, 150), 100);
+  assert.equal(getStartingGas(false, -10), 0);
+  assert.equal(getStartingGas(false, undefined), config.powerups.startingGas);
 });

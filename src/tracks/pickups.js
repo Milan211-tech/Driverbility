@@ -6,6 +6,12 @@ export function isPickupType(type) {
   return pickupTypes.includes(type);
 }
 
+export function getStartingGas(isTutorial, selectedGas) {
+  if (isTutorial) return config.powerups.maxGas;
+  const gas = Number.isFinite(selectedGas) ? selectedGas : config.powerups.startingGas;
+  return Math.max(0, Math.min(config.powerups.maxGas, gas));
+}
+
 export function vehicleTouchesPickup(vehicle, pickup) {
   const radius = config.powerups.pickupRadius;
   const overlaps = bounds => bounds.max.x >= pickup.x - radius

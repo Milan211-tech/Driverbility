@@ -23,6 +23,7 @@ export const config = {
   powerups: {
     pickupRadius: 30,
     springJumpVelocity: -16,
+    startingGas: 50,
     maxGas: 100,
     ghostPickupGas: 25,
     gasCanAmount: 50,
