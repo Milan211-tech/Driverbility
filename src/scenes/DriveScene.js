@@ -21,7 +21,6 @@ export class DriveScene extends Phaser.Scene {
       const zoom = height / config.height;
       this.cameras.main.setZoom(zoom);
       background.setPosition(width / 2, height / 2).setDisplaySize(width / zoom, height / zoom);
-      this.springButton?.setPosition(width - 18, height - 58);
     };
     resize(this.scale.gameSize);
     this.scale.on('resize', resize);
@@ -39,6 +38,10 @@ export class DriveScene extends Phaser.Scene {
     this.ghostUnlocked = false;
     this.ghostActive = false;
     this.springCount = 0;
+    this.springHint = document.querySelector('#spring-hint');
+    this.springHintText = document.querySelector('#spring-hint-text');
+    this.springHint.hidden = true;
+    this.events.once('shutdown', () => { this.springHint.hidden = true; });
     this.isTutorial = !design;
     this.gas = getStartingGas(this.isTutorial, this.registry.get('startingGas'));
     this.powerupStatus = this.add.text(18, 18, '', {
@@ -46,7 +49,7 @@ export class DriveScene extends Phaser.Scene {
       color: '#183d49', backgroundColor: '#e8ffffdc', padding: { x: 10, y: 7 },
     }).setScrollFactor(0).setDepth(20);
     this.tutorialHelp = this.isTutorial ? this.add.text(18, 58,
-      'Tutorial: A/D or arrows drive; Space brakes; R resets.\nSpring: collect it to store, then click Use Spring to jump.\nGhost: collect it; G toggles invincibility.\nGas cans refill your tank. Tutorial starts at 100%.', {
+      'Tutorial: A/D or arrows drive; Space brakes; R resets.\nSpring: collect it to store, then press C to jump.\nGhost: collect it; G toggles invincibility.\nGas cans refill your tank. Tutorial starts at 100%.', {
         fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: '#263f36',
         backgroundColor: '#fff9e9e8', padding: { x: 10, y: 8 },
       }).setScrollFactor(0).setDepth(20) : null;
@@ -56,14 +59,9 @@ export class DriveScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '18px', fontStyle: 'bold',
       color: '#fff9e9', backgroundColor: '#a32e3e', padding: { x: 12, y: 8 },
     }).setScrollFactor(0).setDepth(20).setVisible(false);
-    this.springButton = this.add.text(this.scale.width - 18, this.scale.height - 58, 'Use Spring (0)', {
-      fontFamily: 'system-ui, sans-serif', fontSize: '15px', fontStyle: 'bold',
-      color: '#263f36', backgroundColor: '#e9bd50', padding: { x: 12, y: 8 },
-    }).setFixedSize(155, 38).setOrigin(1, 0).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(20).setVisible(false);
-    this.springButton.on('pointerdown', () => this.useSpring());
     this.vehicle = createVehicle(this, this.registry.get('design') ?? starterDesign);
     this.art = createVehicleArt(this, this.vehicle);
-    this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R', ghost: 'G' }, false);
+    this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R', ghost: 'G', spring: 'C' }, false);
     this.cameras.main.setBounds(0, -240, this.trackWidth, track.height ?? 840);
     updateVehicleArt(this.art, this.vehicle);
     this.updatePowerupStatus();
@@ -80,6 +78,7 @@ export class DriveScene extends Phaser.Scene {
       this.hazardMessage.setText('Fell off the track! Back to the start.').setVisible(true);
     }
     this.collectPickups();
+    if (Phaser.Input.Keyboard.JustDown(this.keys.spring)) this.useSpring();
     if (Phaser.Input.Keyboard.JustDown(this.keys.ghost)) {
       if (this.ghostActive) this.ghostActive = false;
       else if (this.ghostUnlocked && this.gas > 0) this.ghostActive = true;
@@ -113,9 +112,9 @@ export class DriveScene extends Phaser.Scene {
     this.updatePowerupStatus();
   }
 
-  updateSpringButton() {
-    this.springButton.setText(`Use Spring (${this.springCount})`);
-    this.springButton.setVisible(this.springCount > 0);
+  updateSpringHint() {
+    this.springHintText.textContent = `Use Spring (${this.springCount})`;
+    this.springHint.hidden = this.springCount === 0;
   }
 
   useSpring() {
@@ -123,7 +122,7 @@ export class DriveScene extends Phaser.Scene {
     const { Body } = Phaser.Physics.Matter.Matter;
     launchVehicleWithSpring(this.vehicle, Body);
     this.springCount -= 1;
-    this.updateSpringButton();
+    this.updateSpringHint();
     this.hazardMessage.setText('Spring used! Jump!').setVisible(true);
     this.hazardMessageUntil = this.time.now + 1100;
   }
@@ -137,8 +136,8 @@ export class DriveScene extends Phaser.Scene {
       pickup.visual.setVisible(false);
       if (pickup.type === 'spring') {
         this.springCount += 1;
-        this.updateSpringButton();
-        this.hazardMessage.setText(`Spring stored (${this.springCount}). Click Use Spring when ready.`).setVisible(true);
+        this.updateSpringHint();
+        this.hazardMessage.setText(`Spring stored (${this.springCount}). Press C when ready.`).setVisible(true);
         this.hazardMessageUntil = this.time.now + 1100;
       } else if (pickup.type === 'ghost') {
         this.ghostUnlocked = true;

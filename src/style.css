@@ -27,6 +27,9 @@ button:focus-visible { outline: 3px solid #b46a3c; outline-offset: 2px; }
 #garage-cars li button { padding: 7px 8px; font-size: 12px; }
 #game:focus-visible { outline: none; }
 .controls { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: max(16px, env(safe-area-inset-left)); margin: 0; padding: 8px 12px; border-radius: 6px; background: #fff9e9cf; font-size: 12px; pointer-events: none; }
+#spring-hint { display: flex; position: fixed; z-index: 12; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid #6f665566; border-radius: 8px; background: #fff9e9ed; color: #263f36; font-size: 14px; font-weight: 650; box-shadow: 0 3px 12px #50391b25; pointer-events: none; }
+#spring-hint[hidden] { display: none; }
+#spring-hint kbd { min-width: 34px; padding: 4px 8px; border: 1px solid #6f6655; border-bottom-width: 4px; border-radius: 6px; background: #e9bd50; font: 700 16px system-ui, sans-serif; text-align: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 700px) { nav { left: max(58px, calc(env(safe-area-inset-left) + 58px)); width: min(230px, calc(100vw - 76px)); } }
-@media (max-width: 500px) { button { padding: 10px 12px; } .controls { font-size: 11px; } }
+@media (max-width: 500px) { button { padding: 10px 12px; } .controls { font-size: 11px; } #spring-hint { bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px)); } }
