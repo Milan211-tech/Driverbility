@@ -43,6 +43,7 @@ export class DriveScene extends Phaser.Scene {
     this.springHint.hidden = true;
     this.events.once('shutdown', () => { this.springHint.hidden = true; });
     this.gasHint = document.querySelector('#gas-hint');
+    this.gasHintText = document.querySelector('#gas-hint-text');
     this.gasHint.hidden = true;
     this.events.once('shutdown', () => { this.gasHint.hidden = true; });
     this.isTutorial = !design;
@@ -133,13 +134,20 @@ export class DriveScene extends Phaser.Scene {
   }
 
   collectPickups() {
-    let nearGasCan = false;
+    let refuelPressed = Phaser.Input.Keyboard.JustDown(this.keys.refuel);
     for (const pickup of this.pickups) {
       if (pickup.collected || !vehicleTouchesPickup(this.vehicle, pickup)) continue;
       if (pickup.type === 'gas') {
-        if (this.gas >= config.powerups.maxGas) continue;
-        nearGasCan = true;
-        if (!Phaser.Input.Keyboard.JustDown(this.keys.refuel)) continue;
+        if (this.gas >= config.powerups.maxGas) {
+          if (refuelPressed) {
+            this.hazardMessage.setText('Tank is already full.').setVisible(true);
+            this.hazardMessageUntil = this.time.now + 1100;
+          }
+          refuelPressed = false;
+          continue;
+        }
+        if (!refuelPressed) continue;
+        refuelPressed = false;
       }
       pickup.collected = true;
       pickup.visual.setVisible(false);
@@ -153,9 +161,14 @@ export class DriveScene extends Phaser.Scene {
         this.gas = Math.min(config.powerups.maxGas, this.gas + config.powerups.ghostPickupGas);
       } else {
         this.gas = refillGas(this.gas);
+        this.hazardMessage.setText(`Refueled to ${Math.floor(this.gas)}%.`).setVisible(true);
+        this.hazardMessageUntil = this.time.now + 1100;
       }
     }
-    this.gasHint.hidden = !nearGasCan || this.gas >= config.powerups.maxGas;
+    const gasCanNearby = this.pickups.some(pickup => !pickup.collected && pickup.type === 'gas'
+      && vehicleTouchesPickup(this.vehicle, pickup));
+    this.gasHintText.textContent = this.gas >= config.powerups.maxGas ? 'Tank full' : 'Refuel +50%';
+    this.gasHint.hidden = !gasCanNearby;
   }
 
   updatePowerupStatus() {
