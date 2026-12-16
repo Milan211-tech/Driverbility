@@ -20,4 +20,19 @@ export const config = {
     laser: { x: 1800, y: 440, width: 18, height: 200, period: 4200, activeDuration: 2200 },
     lightning: { x: 2700, y: 425, width: 100, height: 230, period: 6000, warningDuration: 900, strikeDuration: 300 },
   },
+  powerups: {
+    pickupRadius: 30,
+    springJumpVelocity: -16,
+    maxGas: 100,
+    ghostPickupGas: 25,
+    gasCanAmount: 50,
+    ghostGasUsePerSecond: 25,
+    testTrack: [
+      { type: 'ghost', x: 900, y: 506 },
+      { type: 'gas', x: 1300, y: 506 },
+      { type: 'spring', x: 1530, y: 506 },
+      { type: 'gas', x: 2220, y: 506 },
+      { type: 'gas', x: 3050, y: 506 },
+    ],
+  },
 };

@@ -49,6 +49,19 @@ test('powered wheels move the attached chassis forward', () => {
   assert.ok(Number.isFinite(vehicle.chassis.angle));
 });
 
+test('spring boost can lift the complete buggy above the first laser', () => {
+  const { engine, vehicle } = makeSimulation();
+  for (let frame = 0; frame < 600; frame++) Engine.update(engine, 1000 / 60);
+  for (const body of [vehicle.chassis, ...vehicle.wheels]) {
+    Body.setVelocity(body, { x: body.velocity.x, y: config.powerups.springJumpVelocity });
+  }
+  for (let frame = 0; frame < 40; frame++) Engine.update(engine, 1000 / 60);
+
+  const laserTop = config.hazards.laser.y - config.hazards.laser.height / 2;
+  assert.ok(vehicle.chassis.bounds.max.y < laserTop);
+  assert.ok(vehicle.wheels.every(wheel => wheel.position.y + config.wheelRadius < laserTop));
+});
+
 test('slope pieces join the chassis and remain stable during simulation', () => {
   const design = [...starterDesign, { type: 'slope', x: 2, y: 0, rotation: 90 }];
   const { engine, vehicle } = makeSimulation(design);

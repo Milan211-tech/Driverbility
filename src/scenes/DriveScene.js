@@ -6,6 +6,7 @@ import { createTestTrack, trackWidth } from '../tracks/testTrack.js';
 import { createCustomTrack } from '../tracks/customTrack.js';
 import { vehicleFellBelowTrack } from '../tracks/trackSession.js';
 import { drawHazards, getHazardStatus, vehicleTouchesHazard } from '../tracks/hazards.js';
+import { drawTrackPickup, vehicleTouchesPickup } from '../tracks/pickups.js';
 import { loadVehicleArt, createVehicleArt, updateVehicleArt } from '../vehicle/vehicleArt.js';
 
 export class DriveScene extends Phaser.Scene {
@@ -29,6 +30,18 @@ export class DriveScene extends Phaser.Scene {
     this.trackWidth = track.width ?? trackWidth;
     this.fallY = (track.height ?? 840) + config.height / 2;
     this.hazards = track.hazards ?? [];
+    this.pickups = (track.pickups ?? []).map(pickup => {
+      const visual = this.add.graphics().setDepth(2);
+      drawTrackPickup(visual, pickup);
+      return { ...pickup, visual, collected: false };
+    });
+    this.ghostUnlocked = false;
+    this.ghostActive = false;
+    this.gas = 0;
+    this.powerupStatus = this.add.text(18, 18, '', {
+      fontFamily: 'system-ui, sans-serif', fontSize: '15px', fontStyle: 'bold',
+      color: '#183d49', backgroundColor: '#e8ffffdc', padding: { x: 10, y: 7 },
+    }).setScrollFactor(0).setDepth(20);
     this.hazardGraphics = track.hazardGraphics ?? this.add.graphics().setVisible(false);
     this.hazardCooldownUntil = 0;
     this.hazardMessage = this.add.text(18, config.height - 110, '', {
@@ -37,9 +50,10 @@ export class DriveScene extends Phaser.Scene {
     }).setScrollFactor(0).setDepth(20).setVisible(false);
     this.vehicle = createVehicle(this, this.registry.get('design') ?? starterDesign);
     this.art = createVehicleArt(this, this.vehicle);
-    this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R' }, false);
+    this.keys = this.input.keyboard.addKeys({ left: 'A', right: 'D', arrowLeft: 'LEFT', arrowRight: 'RIGHT', brake: 'SPACE', reset: 'R', ghost: 'G' }, false);
     this.cameras.main.setBounds(0, -240, this.trackWidth, track.height ?? 840);
     updateVehicleArt(this.art, this.vehicle);
+    this.updatePowerupStatus();
   }
 
   update(time, delta) {
@@ -52,9 +66,18 @@ export class DriveScene extends Phaser.Scene {
       this.hazardMessageUntil = time + 1800;
       this.hazardMessage.setText('Fell off the track! Back to the start.').setVisible(true);
     }
+    this.collectPickups();
+    if (Phaser.Input.Keyboard.JustDown(this.keys.ghost)) {
+      if (this.ghostActive) this.ghostActive = false;
+      else if (this.ghostUnlocked && this.gas > 0) this.ghostActive = true;
+    }
+    if (this.ghostActive) {
+      this.gas = Math.max(0, this.gas - config.powerups.ghostGasUsePerSecond * delta / 1000);
+      if (this.gas === 0) this.ghostActive = false;
+    }
     drawHazards(this.hazardGraphics, this.hazards, time);
     if (time >= this.hazardMessageUntil) this.hazardMessage.setVisible(false);
-    if (time >= this.hazardCooldownUntil) {
+    if (!this.ghostActive && time >= this.hazardCooldownUntil) {
       const hazard = this.hazards.find(item => getHazardStatus(item, time).active && vehicleTouchesHazard(this.vehicle, item));
       if (hazard) {
         resetVehicle(this.vehicle, Body);
@@ -74,5 +97,33 @@ export class DriveScene extends Phaser.Scene {
     }
     this.cameras.main.centerOn(chassis.position.x + 180, Math.min(350, chassis.position.y - 100));
     updateVehicleArt(this.art, this.vehicle);
+    this.updatePowerupStatus();
+  }
+
+  collectPickups() {
+    const { Body } = Phaser.Physics.Matter.Matter;
+    for (const pickup of this.pickups) {
+      if (pickup.collected || (pickup.type === 'gas' && this.gas >= config.powerups.maxGas)
+        || !vehicleTouchesPickup(this.vehicle, pickup)) continue;
+      pickup.collected = true;
+      pickup.visual.setVisible(false);
+      if (pickup.type === 'spring') {
+        for (const body of [this.vehicle.chassis, ...this.vehicle.wheels]) {
+          Body.setVelocity(body, { x: body.velocity.x, y: config.powerups.springJumpVelocity });
+        }
+        this.hazardMessage.setText('Spring boost!').setVisible(true);
+        this.hazardMessageUntil = this.time.now + 1100;
+      } else if (pickup.type === 'ghost') {
+        this.ghostUnlocked = true;
+        this.gas = Math.min(config.powerups.maxGas, this.gas + config.powerups.ghostPickupGas);
+      } else {
+        this.gas = Math.min(config.powerups.maxGas, this.gas + config.powerups.gasCanAmount);
+      }
+    }
+  }
+
+  updatePowerupStatus() {
+    const device = this.ghostUnlocked ? (this.ghostActive ? 'ACTIVE' : 'ready') : 'find the ghost device';
+    this.powerupStatus.setText(`Ghost ${device} · Gas ${Math.floor(this.gas)}% · G to use`);
   }
 }

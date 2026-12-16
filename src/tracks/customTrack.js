@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { drawTrackPickup, isPickupType } from './pickups.js';
 
 const sectionWidth = config.gridSize * 4;
 const sectionHeight = config.gridSize / 2;
@@ -32,6 +33,10 @@ export function getRampSegments(section) {
 export function drawCustomSection(graphics, section, color = config.trackColor) {
   const x = section.x * config.gridSize + config.gridSize / 2;
   const y = section.y * config.gridSize + config.gridSize / 2;
+  if (isPickupType(section.type)) {
+    drawTrackPickup(graphics, { ...section, x, y });
+    return;
+  }
   const segments = section.type === 'ramp'
     ? getRampSegments(section)
     : [{ x, y, width: sectionWidth, height: sectionHeight, angle: 0 }];
@@ -57,9 +62,15 @@ function addSection(scene, graphics, x, y, angle, width = sectionWidth, height =
 
 export function createCustomTrack(scene, design) {
   const graphics = scene.add.graphics();
+  const pickups = design.filter(section => isPickupType(section.type)).map(section => ({
+    type: section.type,
+    x: section.x * config.gridSize + config.gridSize / 2,
+    y: section.y * config.gridSize + config.gridSize / 2,
+  }));
   // Keep a start pad so a new track is always playable immediately.
   addSection(scene, graphics, 240, 560, 0, 440, config.gridSize);
   for (const section of design) {
+    if (isPickupType(section.type)) continue;
     if (section.type === 'ramp') {
       for (const segment of getRampSegments(section)) {
         addSection(scene, graphics, segment.x, segment.y, segment.angle, segment.width, segment.height);
@@ -74,5 +85,5 @@ export function createCustomTrack(scene, design) {
   const height = config.trackEditorHeight;
   scene.matter.add.rectangle(-30, height / 2, 60, height + 600, { isStatic: true });
   scene.matter.add.rectangle(width + 30, height / 2, 60, height + 600, { isStatic: true });
-  return { width, height: height + 240 };
+  return { width, height: height + 240, pickups };
 }

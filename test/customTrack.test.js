@@ -51,3 +51,18 @@ test('ramp flips change the segment orientation used by the physics track', () =
   assert.notDeepEqual(sideways.map(segment => segment.x), normal.map(segment => segment.x));
   assert.notDeepEqual(upsideDown.map(segment => segment.y), normal.map(segment => segment.y));
 });
+
+test('custom tracks return collectible objects without making them solid track pieces', () => {
+  const rectangles = [];
+  const graphics = {
+    save() {}, translateCanvas() {}, rotateCanvas() {}, fillStyle() { return this; },
+    fillRect() { return this; }, restore() {},
+  };
+  const track = createCustomTrack({
+    matter: { add: { rectangle: (...args) => rectangles.push(args) } },
+    add: { graphics: () => graphics },
+  }, [{ type: 'gas', x: 8, y: 12 }, { type: 'spring', x: 10, y: 12 }]);
+
+  assert.deepEqual(track.pickups.map(({ type }) => type), ['gas', 'spring']);
+  assert.equal(rectangles.length, 3);
+});

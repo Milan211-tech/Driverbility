@@ -40,7 +40,10 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.addActionButton('Delete', 220, () => this.deleteSelected());
     this.addActionButton('Use Test Track', 330, () => this.useTestTrack());
     this.addActionButton('Test My Track', 500, () => this.testTrack());
-    this.status = this.add.text(180, 88, '', {
+    this.addToolButton('Spring', 0, 'spring', 82);
+    this.addToolButton('Ghost', 110, 'ghost', 82);
+    this.addToolButton('Gas Can', 220, 'gas', 82);
+    this.status = this.add.text(180, 126, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
     }).setScrollFactor(0).setDepth(10);
@@ -53,7 +56,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.searchInput.removeEventListener('input', this.filterTools));
     this.filterTools();
     this.input.on('pointerdown', pointer => {
-      if (pointer.button !== 0 || pointer.y < 130) return;
+      if (pointer.button !== 0 || pointer.y < 160) return;
       const nearest = this.design.reduce((best, section, index) => {
         const x = section.x * config.gridSize + config.gridSize / 2;
         const y = section.y * config.gridSize + config.gridSize / 2;
@@ -90,14 +93,16 @@ export class TrackBuilderScene extends Phaser.Scene {
     addEditorZoom(this);
   }
 
-  addToolButton(label, x, type) {
-    const button = this.add.text(x, 38, label, {
+  addToolButton(label, x, type, y = 38) {
+    const button = this.add.text(x, y, label, {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
       backgroundColor: type === this.selectedType ? '#e9bd50' : '#fff9e9', padding: { x: 12, y: 7 },
     }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
     button.on('pointerdown', () => {
       this.selectedType = type;
-      this.palette.each(child => child.setBackgroundColor(child.text.toLowerCase() === type ? '#e9bd50' : '#fff9e9'));
+      for (const [toolType, toolButton] of this.toolButtons) {
+        toolButton.setBackgroundColor(toolType === type ? '#e9bd50' : '#fff9e9');
+      }
       this.status.setText(`${label} selected`);
     });
     this.palette.add(button);

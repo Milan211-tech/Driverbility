@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { config } from '../src/config.js';
+import { isPickupType, vehicleTouchesPickup } from '../src/tracks/pickups.js';
+
+test('spring, ghost device and gas can are recognized as collectible track objects', () => {
+  assert.equal(isPickupType('spring'), true);
+  assert.equal(isPickupType('ghost'), true);
+  assert.equal(isPickupType('gas'), true);
+  assert.equal(isPickupType('platform'), false);
+});
+
+test('pickup overlap includes the car chassis and wheels', () => {
+  const vehicle = {
+    chassis: { bounds: { min: { x: 100, y: 100 }, max: { x: 140, y: 140 } } },
+    wheels: [{ position: { x: 80, y: 120 } }],
+  };
+  assert.equal(vehicleTouchesPickup(vehicle, { x: 120, y: 120 }), true);
+  assert.equal(vehicleTouchesPickup(vehicle, { x: 80, y: 120 }), true);
+  assert.equal(vehicleTouchesPickup(vehicle, { x: 250, y: 250 }), false);
+  assert.equal(config.powerups.maxGas, 100);
+});
