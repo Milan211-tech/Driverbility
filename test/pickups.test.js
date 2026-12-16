@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { config } from '../src/config.js';
-import { getStartingGas, isPickupType, refillGas, resetPickupsForRespawn, vehicleTouchesPickup } from '../src/tracks/pickups.js';
+import { drainGasWhileMoving, getStartingGas, isPickupType, refillGas, resetPickupsForRespawn, vehicleTouchesPickup } from '../src/tracks/pickups.js';
 
 test('spring, ghost device and gas can are recognized as collectible track objects', () => {
   assert.equal(isPickupType('spring'), true);
@@ -48,4 +48,12 @@ test('one gas can refills half a tank and never goes above full', () => {
   assert.equal(refillGas(25), 75);
   assert.equal(refillGas(75), 100);
   assert.equal(refillGas(100), 100);
+});
+
+test('fuel drains slowly only while the car is moving', () => {
+  const gas = 60;
+  assert.equal(drainGasWhileMoving(gas, 1000, 0), gas);
+  assert.equal(drainGasWhileMoving(gas, 1000, config.powerups.gasMovementThreshold), gas);
+  assert.equal(drainGasWhileMoving(gas, 1000, 1), gas - config.powerups.driveGasUsePerSecond);
+  assert.equal(drainGasWhileMoving(1, 2000, 1), 0);
 });

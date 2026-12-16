@@ -27,6 +27,8 @@ export const config = {
     maxGas: 100,
     ghostPickupGas: 25,
     gasCanAmount: 50,
+    driveGasUsePerSecond: 1.5,
+    gasMovementThreshold: 0.1,
     ghostGasUsePerSecond: 25,
     testTrack: [
       { type: 'ghost', x: 900, y: 506 },

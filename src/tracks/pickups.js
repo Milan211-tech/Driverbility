@@ -29,6 +29,11 @@ export function refillGas(currentGas) {
   return Math.min(config.powerups.maxGas, currentGas + config.powerups.gasCanAmount);
 }
 
+export function drainGasWhileMoving(currentGas, delta, speed) {
+  if (!Number.isFinite(speed) || speed <= config.powerups.gasMovementThreshold) return currentGas;
+  return Math.max(0, currentGas - config.powerups.driveGasUsePerSecond * delta / 1000);
+}
+
 export function vehicleTouchesPickup(vehicle, pickup) {
   const radius = config.powerups.pickupRadius;
   const overlaps = bounds => bounds.max.x >= pickup.x - radius
