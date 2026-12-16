@@ -15,6 +15,14 @@
       <button id="tracks" aria-pressed="false">Build Track</button>
       <button id="curves" aria-pressed="false">Curve Editor</button>
       <input id="object-search" type="search" placeholder="Search objects" aria-label="Search objects you can place" />
+      <details id="garage">
+        <summary>Garage</summary>
+        <label for="garage-name">Save the current car</label>
+        <input id="garage-name" type="text" maxlength="32" placeholder="Car 1" />
+        <button id="garage-save" type="button">Save car</button>
+        <p id="garage-status" role="status">Saved cars stay in this browser.</p>
+        <ul id="garage-cars" aria-label="Saved cars"></ul>
+      </details>
     </nav>
     <p class="controls">A / D · Drive &nbsp; Space · Brake &nbsp; R · Reset</p>
     <p id="status" class="sr-only" role="status">Test drive</p>

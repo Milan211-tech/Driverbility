@@ -5,6 +5,8 @@ import { DriveScene } from './scenes/DriveScene.js';
 import { WorkshopScene } from './scenes/WorkshopScene.js';
 import { TrackBuilderScene } from './scenes/TrackBuilderScene.js';
 import { CurveEditorScene } from './scenes/CurveEditorScene.js';
+import { starterDesign } from './vehicle/parts.js';
+import { deleteGarageCar, listGarageCars, saveGarageCar } from './vehicle/garage.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -20,6 +22,57 @@ const game = new Phaser.Game({
 let activeScene = 'Drive';
 const gameMenu = document.querySelector('#game-menu');
 const menuToggle = document.querySelector('#menu-toggle');
+const garageName = document.querySelector('#garage-name');
+const garageCars = document.querySelector('#garage-cars');
+const garageStatus = document.querySelector('#garage-status');
+
+function renderGarage() {
+  garageCars.replaceChildren();
+  for (const car of listGarageCars()) {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = `${car.name} · ${car.design.length} parts`;
+    const load = document.createElement('button');
+    load.type = 'button';
+    load.textContent = 'Load';
+    load.setAttribute('aria-label', `Load ${car.name} in Workshop`);
+    load.onclick = () => {
+      game.registry.set('design', car.design.map(part => ({ ...part })));
+      if (activeScene === 'Workshop') game.scene.restart('Workshop');
+      else switchScene('Workshop');
+      garageStatus.textContent = `${car.name} loaded in Workshop.`;
+    };
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Delete';
+    remove.setAttribute('aria-label', `Delete ${car.name}`);
+    remove.onclick = () => {
+      try {
+        deleteGarageCar(car.id);
+        renderGarage();
+        garageStatus.textContent = `${car.name} deleted.`;
+      } catch {
+        garageStatus.textContent = 'Could not update the garage in this browser.';
+      }
+    };
+    row.append(label, load, remove);
+    garageCars.append(row);
+  }
+}
+
+document.querySelector('#garage-save').onclick = () => {
+  try {
+    const design = game.registry.get('design') ?? starterDesign;
+    const car = saveGarageCar(design, garageName.value);
+    garageName.value = '';
+    garageName.placeholder = `Car ${car.id + 1}`;
+    renderGarage();
+    garageStatus.textContent = `${car.name} saved in this browser.`;
+  } catch (error) {
+    garageStatus.textContent = error.message || 'Could not save this car in the garage.';
+  }
+};
+renderGarage();
 
 menuToggle.onclick = () => {
   const isOpen = gameMenu.classList.toggle('open');
