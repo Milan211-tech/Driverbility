@@ -27,7 +27,11 @@ const garageCars = document.querySelector('#garage-cars');
 const garageStatus = document.querySelector('#garage-status');
 const startingGas = document.querySelector('#starting-gas');
 const startingGasValue = document.querySelector('#starting-gas-value');
-const engineType = document.querySelector('#engine-type');
+
+try {
+  const savedEngine = localStorage.getItem('vehicle-lab-engine');
+  if (config.engines[savedEngine]) game.registry.set('engineType', savedEngine);
+} catch { /* Use the standard engine if browser storage is unavailable. */ }
 
 try {
   const savedStartingGas = Number(localStorage.getItem('vehicle-lab-starting-gas'));
@@ -35,22 +39,6 @@ try {
     startingGas.value = String(Math.max(0, Math.min(config.powerups.maxGas, savedStartingGas)));
   }
 } catch { /* Use the default if browser storage is unavailable. */ }
-
-try {
-  const savedEngine = localStorage.getItem('vehicle-lab-engine');
-  if (config.engines[savedEngine]) engineType.value = savedEngine;
-} catch { /* Use the default engine if browser storage is unavailable. */ }
-
-function updateEngineType() {
-  game.registry.set('engineType', engineType.value);
-}
-
-updateEngineType();
-engineType.addEventListener('change', () => {
-  updateEngineType();
-  try { localStorage.setItem('vehicle-lab-engine', engineType.value); }
-  catch { /* The selected engine still applies until the page is reloaded. */ }
-});
 
 function updateStartingGas() {
   const value = Number(startingGas.value);

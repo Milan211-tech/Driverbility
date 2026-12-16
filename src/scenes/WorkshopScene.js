@@ -39,9 +39,19 @@ export class WorkshopScene extends Phaser.Scene {
     this.design = (this.registry.get('design') ?? starterDesign).map(part => ({ ...part }));
     this.history = createDesignHistory(this.design, config.workshopHistoryLimit);
     this.selectedType = 'frame';
+    this.selectedEngine = this.registry.get('engineType') ?? 'standard';
+    if (!config.engines[this.selectedEngine]) this.selectedEngine = 'standard';
+    if (!this.registry.get('engineType')) {
+      try {
+        const savedEngine = localStorage.getItem('vehicle-lab-engine');
+        if (config.engines[savedEngine]) this.selectedEngine = savedEngine;
+      } catch { /* Use the standard engine if browser storage is unavailable. */ }
+    }
+    this.registry.set('engineType', this.selectedEngine);
     this.selectedPart = null;
     this.moveStep = 1;
     this.placeMenuOpen = false;
+    this.engineMenuOpen = false;
     this.placeButtons = new Map();
     this.origin = this.gridOrigin(this.scale.width, this.scale.height);
     this.partImages = this.add.group();
@@ -55,6 +65,7 @@ export class WorkshopScene extends Phaser.Scene {
       { label: 'Wheel', type: 'wheel' },
       { label: 'Slope', type: 'slope' },
     ]);
+    this.addEngineSelector();
     this.addPaletteAction('Rotate ↻', 160, () => this.rotateSelectedPart());
     this.addPaletteAction('Delete', 255, () => this.deleteSelectedPart());
     this.undoButton = this.addPaletteAction('Undo', 340, () => this.restoreDesign(this.history.undo()));
@@ -158,6 +169,44 @@ export class WorkshopScene extends Phaser.Scene {
       x += option.width + 6;
     }
     this.palette.add(this.placeMenu);
+  }
+
+  addEngineSelector() {
+    const style = {
+      fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
+      backgroundColor: '#fff9e9', padding: { x: 12, y: 7 },
+    };
+    const profile = config.engines[this.selectedEngine];
+    this.engineButton = this.add.text(500, 38, `Engine: ${profile.label} ▾`, style)
+      .setFixedSize(175, 34).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    this.engineButton.on('pointerdown', () => {
+      this.engineMenuOpen = !this.engineMenuOpen;
+      this.engineMenu.setVisible(this.engineMenuOpen);
+    });
+    this.palette.add(this.engineButton);
+
+    this.engineMenu = this.add.container(500, 76).setScrollFactor(0).setDepth(10).setVisible(false);
+    let x = 0;
+    for (const [type, engine] of Object.entries(config.engines)) {
+      const option = this.add.text(x, 0, engine.label, {
+        ...style,
+        backgroundColor: type === this.selectedEngine ? '#e9bd50' : '#fff9e9',
+      }).setInteractive({ useHandCursor: true });
+      option.on('pointerdown', () => {
+        this.selectedEngine = type;
+        this.registry.set('engineType', type);
+        this.engineButton.setText(`Engine: ${engine.label} ▾`);
+        this.engineMenu.each(button => button.setBackgroundColor(button.text === engine.label ? '#e9bd50' : '#fff9e9'));
+        this.engineMenuOpen = false;
+        this.engineMenu.setVisible(false);
+        this.help.setText(`${engine.label}: ${engine.description}`);
+        try { localStorage.setItem('vehicle-lab-engine', type); }
+        catch { /* The selected engine still applies until the page is reloaded. */ }
+      });
+      this.engineMenu.add(option);
+      x += option.width + 6;
+    }
+    this.palette.add(this.engineMenu);
   }
 
   addPaletteAction(label, x, action) {

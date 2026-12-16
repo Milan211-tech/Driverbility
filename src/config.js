@@ -13,9 +13,9 @@ export const config = {
   motorAcceleration: 0.045,
   maxWheelSpeed: 0.28,
   engines: {
-    economy: { label: 'Economy', motorAcceleration: 0.025, maxWheelSpeed: 0.18, driveGasUsePerSecond: 0.5 },
-    standard: { label: 'Standard', motorAcceleration: 0.045, maxWheelSpeed: 0.28, driveGasUsePerSecond: 1.5 },
-    sport: { label: 'Sport', motorAcceleration: 0.06, maxWheelSpeed: 0.38, driveGasUsePerSecond: 3 },
+    economy: { label: 'Economy', description: 'Slower and fuel efficient', motorAcceleration: 0.025, maxWheelSpeed: 0.18, driveGasUsePerSecond: 0.5 },
+    standard: { label: 'Standard', description: 'Balanced speed and fuel use', motorAcceleration: 0.045, maxWheelSpeed: 0.28, driveGasUsePerSecond: 1.5 },
+    sport: { label: 'Sport', description: 'Faster and uses more fuel', motorAcceleration: 0.06, maxWheelSpeed: 0.38, driveGasUsePerSecond: 3 },
   },
   brakeStrength: 0.82,
   wheelRadius: 23,

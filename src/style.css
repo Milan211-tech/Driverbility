@@ -16,7 +16,6 @@ button:focus-visible { outline: 3px solid #b46a3c; outline-offset: 2px; }
 #powerup-settings { display: flex; flex-direction: column; gap: 5px; padding: 6px 4px; border-top: 1px solid #6f665533; }
 #powerup-settings summary { padding: 7px 4px; font-size: 14px; font-weight: 700; cursor: pointer; }
 #powerup-settings label, #powerup-settings p { margin: 0; font-size: 12px; }
-#engine-type { width: 100%; padding: 8px 10px; border: 1px solid #6f665555; border-radius: 6px; background: #fffdf6; color: inherit; font: inherit; font-size: 13px; }
 #starting-gas { width: 100%; accent-color: #b46a3c; }
 #garage { display: flex; flex-direction: column; gap: 5px; padding: 6px 4px; border-top: 1px solid #6f665533; }
 #garage summary { padding: 7px 4px; font-size: 14px; font-weight: 700; cursor: pointer; }
