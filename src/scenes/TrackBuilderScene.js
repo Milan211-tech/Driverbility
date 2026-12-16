@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { config } from '../config.js';
 import { addEditorZoom } from './editorZoom.js';
 import { drawCustomSection } from '../tracks/customTrack.js';
+import { activateCustomTrack } from '../tracks/trackSession.js';
 
 export class TrackBuilderScene extends Phaser.Scene {
   constructor() { super('TrackBuilder'); }
@@ -38,6 +39,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.addToolButton('Ramp', 110, 'ramp');
     this.addActionButton('Delete', 220, () => this.deleteSelected());
     this.addActionButton('Use Test Track', 330, () => this.useTestTrack());
+    this.addActionButton('Test My Track', 500, () => this.testTrack());
     this.status = this.add.text(180, 88, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
@@ -124,9 +126,17 @@ export class TrackBuilderScene extends Phaser.Scene {
   }
 
   useTestTrack() {
-    this.registry.remove('trackDesign');
-    this.registry.remove('curveTrackIndex');
+    this.registry.remove('activeTrackDesign');
     this.status.setText('Drive now uses the original test track.');
+  }
+
+  testTrack() {
+    this.saveDesign();
+    if (!activateCustomTrack(this.registry)) {
+      this.status.setText('Add at least one track piece before testing.');
+      return;
+    }
+    document.querySelector('#drive').click();
   }
 
   saveDesign() {

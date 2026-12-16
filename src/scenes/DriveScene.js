@@ -4,6 +4,7 @@ import { starterDesign } from '../vehicle/parts.js';
 import { createVehicle, resetVehicle } from '../vehicle/createVehicle.js';
 import { createTestTrack, trackWidth } from '../tracks/testTrack.js';
 import { createCustomTrack } from '../tracks/customTrack.js';
+import { vehicleFellBelowTrack } from '../tracks/trackSession.js';
 import { drawHazards, getHazardStatus, vehicleTouchesHazard } from '../tracks/hazards.js';
 import { loadVehicleArt, createVehicleArt, updateVehicleArt } from '../vehicle/vehicleArt.js';
 
@@ -23,9 +24,10 @@ export class DriveScene extends Phaser.Scene {
     resize(this.scale.gameSize);
     this.scale.on('resize', resize);
     this.events.once('shutdown', () => this.scale.off('resize', resize));
-    const design = this.registry.get('trackDesign');
+    const design = this.registry.get('activeTrackDesign');
     const track = design ? createCustomTrack(this, design) : createTestTrack(this);
     this.trackWidth = track.width ?? trackWidth;
+    this.fallY = (track.height ?? 840) + config.height / 2;
     this.hazards = track.hazards ?? [];
     this.hazardGraphics = track.hazardGraphics ?? this.add.graphics().setVisible(false);
     this.hazardCooldownUntil = 0;
@@ -44,6 +46,12 @@ export class DriveScene extends Phaser.Scene {
     const { Body } = Phaser.Physics.Matter.Matter;
     if (Phaser.Input.Keyboard.JustDown(this.keys.reset)) { this.scene.restart(); return; }
     const { chassis, wheels } = this.vehicle;
+    if (vehicleFellBelowTrack(this.vehicle, this.fallY)) {
+      resetVehicle(this.vehicle, Body);
+      this.hazardCooldownUntil = time + 1200;
+      this.hazardMessageUntil = time + 1800;
+      this.hazardMessage.setText('Fell off the track! Back to the start.').setVisible(true);
+    }
     drawHazards(this.hazardGraphics, this.hazards, time);
     if (time >= this.hazardMessageUntil) this.hazardMessage.setVisible(false);
     if (time >= this.hazardCooldownUntil) {
