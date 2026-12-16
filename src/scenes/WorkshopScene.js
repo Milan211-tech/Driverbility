@@ -41,6 +41,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.selectedType = 'frame';
     this.selectedPart = null;
     this.moveStep = 1;
+    this.placeMenuOpen = false;
     this.placeButtons = new Map();
     this.origin = this.gridOrigin(this.scale.width, this.scale.height);
     this.partImages = this.add.group();
@@ -49,13 +50,15 @@ export class WorkshopScene extends Phaser.Scene {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 7 },
     }).setScrollFactor(0).setDepth(10);
-    this.addPaletteButton('Frame', 0, 'frame');
-    this.addPaletteButton('Wheel', 100, 'wheel');
-    this.addPaletteButton('Slope', 200, 'slope');
-    this.addPaletteAction('Rotate ↻', 300, () => this.rotateSelectedPart());
-    this.addPaletteAction('Delete', 400, () => this.deleteSelectedPart());
-    this.undoButton = this.addPaletteAction('Undo', 500, () => this.restoreDesign(this.history.undo()));
-    this.redoButton = this.addPaletteAction('Redo', 580, () => this.restoreDesign(this.history.redo()));
+    this.addPlaceSelector([
+      { label: 'Frame', type: 'frame' },
+      { label: 'Wheel', type: 'wheel' },
+      { label: 'Slope', type: 'slope' },
+    ]);
+    this.addPaletteAction('Rotate ↻', 160, () => this.rotateSelectedPart());
+    this.addPaletteAction('Delete', 255, () => this.deleteSelectedPart());
+    this.undoButton = this.addPaletteAction('Undo', 340, () => this.restoreDesign(this.history.undo()));
+    this.redoButton = this.addPaletteAction('Redo', 420, () => this.restoreDesign(this.history.redo()));
     this.add.text(180, 130, 'Move by:', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
@@ -65,7 +68,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.addMoveButton('→', 590, 1, 0);
     this.addMoveButton('↑', 630, 0, -1);
     this.addMoveButton('↓', 670, 0, 1);
-    this.help = this.add.text(180, 88, '', {
+    this.help = this.add.text(180, 170, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
     }).setScrollFactor(0).setDepth(10);
@@ -73,6 +76,7 @@ export class WorkshopScene extends Phaser.Scene {
     this.filterParts = () => {
       const query = this.searchInput.value.trim().toLowerCase();
       for (const [type, button] of this.placeButtons) button.setVisible(type.includes(query));
+      this.placeMenu.setVisible(this.placeMenuOpen || query.length > 0);
     };
     this.searchInput.addEventListener('input', this.filterParts);
     this.events.once('shutdown', () => this.searchInput.removeEventListener('input', this.filterParts));
@@ -119,19 +123,41 @@ export class WorkshopScene extends Phaser.Scene {
     addEditorZoom(this);
   }
 
-  addPaletteButton(label, x, type) {
-    const button = this.add.text(x, 38, label, {
+  addPlaceSelector(options) {
+    const style = {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
-      backgroundColor: type === this.selectedType ? '#e9bd50' : '#fff9e9',
-      padding: { x: 12, y: 7 },
-    }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
-    button.on('pointerdown', () => {
-      this.selectedType = type;
-      this.palette.each(child => child.setBackgroundColor(child.text.toLowerCase() === type ? '#e9bd50' : '#fff9e9'));
-      this.help.setText(`${label} selected`);
+      backgroundColor: '#fff9e9', padding: { x: 12, y: 7 },
+    };
+    this.placeButton = this.add.text(0, 38, 'Place: Frame ▾', style)
+      .setFixedSize(150, 34).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    this.placeButton.on('pointerdown', () => {
+      this.placeMenuOpen = !this.placeMenuOpen;
+      this.filterParts();
     });
-    this.palette.add(button);
-    this.placeButtons.set(type, button);
+    this.palette.add(this.placeButton);
+
+    this.placeMenu = this.add.container(0, 76).setScrollFactor(0).setDepth(10).setVisible(false);
+    let x = 0;
+    for (const { label, type } of options) {
+      const option = this.add.text(x, 0, label, {
+        ...style,
+        backgroundColor: type === this.selectedType ? '#e9bd50' : '#fff9e9',
+      }).setInteractive({ useHandCursor: true });
+      option.on('pointerdown', () => {
+        this.selectedType = type;
+        this.placeButton.setText(`Place: ${label} ▾`);
+        for (const [optionType, button] of this.placeButtons) {
+          button.setBackgroundColor(optionType === type ? '#e9bd50' : '#fff9e9');
+        }
+        this.placeMenuOpen = false;
+        this.filterParts();
+        this.help.setText(`${label} selected`);
+      });
+      this.placeMenu.add(option);
+      this.placeButtons.set(type, option);
+      x += option.width + 6;
+    }
+    this.palette.add(this.placeMenu);
   }
 
   addPaletteAction(label, x, action) {

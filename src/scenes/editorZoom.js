@@ -28,10 +28,11 @@ export function addEditorZoom(scene) {
   const out = scene.add.text(0, 38, '−', style).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(20);
   const reset = scene.add.text(0, 38, '100%', style).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(20);
   const into = scene.add.text(0, 38, '+', style).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(20);
-  const arrange = ({ width }) => {
-    out.setX(width - 180);
-    reset.setX(width - 125);
-    into.setX(width - 55);
+  const arrange = ({ width, height }) => {
+    const bottom = height - 52;
+    out.setPosition(width - 180, bottom);
+    reset.setPosition(width - 125, bottom);
+    into.setPosition(width - 55, bottom);
     captureUi();
     for (const button of [out, reset, into]) anchors.set(button, { x: button.x, y: button.y, scaleX: 1, scaleY: 1 });
     stabilizeUi();

@@ -13,6 +13,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.design = (savedDesign ?? []).map(section => ({ ...section }));
     if (savedDesign === undefined) this.registry.set('trackDesign', []);
     this.selectedType = 'platform';
+    this.placeMenuOpen = false;
     this.selectedIndex = null;
     this.toolButtons = new Map();
     this.origin = { x: 0, y: 0 };
@@ -35,14 +36,16 @@ export class TrackBuilderScene extends Phaser.Scene {
       backgroundColor: '#fff9e9', padding: { x: 8, y: 7 },
     }).setScrollFactor(0).setDepth(10);
     this.palette = this.add.container(180, 10).setScrollFactor(0);
-    this.addToolButton('Platform', 0, 'platform');
-    this.addToolButton('Ramp', 110, 'ramp');
-    this.addActionButton('Delete', 220, () => this.deleteSelected());
-    this.addActionButton('Use Test Track', 330, () => this.useTestTrack());
-    this.addActionButton('Test My Track', 500, () => this.testTrack());
-    this.addToolButton('Spring', 0, 'spring', 82);
-    this.addToolButton('Ghost', 110, 'ghost', 82);
-    this.addToolButton('Gas Can', 220, 'gas', 82);
+    this.addPlaceSelector([
+      { label: 'Platform', type: 'platform' },
+      { label: 'Ramp', type: 'ramp' },
+      { label: 'Spring', type: 'spring' },
+      { label: 'Ghost', type: 'ghost' },
+      { label: 'Gas Can', type: 'gas' },
+    ]);
+    this.addActionButton('Delete', 160, () => this.deleteSelected());
+    this.addActionButton('Use Test Track', 245, () => this.useTestTrack());
+    this.addActionButton('Test My Track', 405, () => this.testTrack());
     this.status = this.add.text(180, 126, '', {
       fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#263f36',
       backgroundColor: '#fff9e9', padding: { x: 8, y: 6 },
@@ -51,6 +54,7 @@ export class TrackBuilderScene extends Phaser.Scene {
     this.filterTools = () => {
       const query = this.searchInput.value.trim().toLowerCase();
       for (const [type, button] of this.toolButtons) button.setVisible(type.includes(query));
+      this.placeMenu.setVisible(this.placeMenuOpen || query.length > 0);
     };
     this.searchInput.addEventListener('input', this.filterTools);
     this.events.once('shutdown', () => this.searchInput.removeEventListener('input', this.filterTools));
@@ -93,20 +97,41 @@ export class TrackBuilderScene extends Phaser.Scene {
     addEditorZoom(this);
   }
 
-  addToolButton(label, x, type, y = 38) {
-    const button = this.add.text(x, y, label, {
+  addPlaceSelector(options) {
+    const style = {
       fontFamily: 'system-ui, sans-serif', fontSize: '15px', color: '#263f36',
-      backgroundColor: type === this.selectedType ? '#e9bd50' : '#fff9e9', padding: { x: 12, y: 7 },
-    }).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
-    button.on('pointerdown', () => {
-      this.selectedType = type;
-      for (const [toolType, toolButton] of this.toolButtons) {
-        toolButton.setBackgroundColor(toolType === type ? '#e9bd50' : '#fff9e9');
-      }
-      this.status.setText(`${label} selected`);
+      backgroundColor: '#fff9e9', padding: { x: 12, y: 7 },
+    };
+    this.placeButton = this.add.text(0, 38, 'Place: Platform ▾', style)
+      .setFixedSize(150, 34).setInteractive({ useHandCursor: true }).setScrollFactor(0).setDepth(10);
+    this.placeButton.on('pointerdown', () => {
+      this.placeMenuOpen = !this.placeMenuOpen;
+      this.filterTools();
     });
-    this.palette.add(button);
-    this.toolButtons.set(type, button);
+    this.palette.add(this.placeButton);
+
+    this.placeMenu = this.add.container(0, 76).setScrollFactor(0).setDepth(10).setVisible(false);
+    let x = 0;
+    for (const { label, type } of options) {
+      const option = this.add.text(x, 0, label, {
+        ...style,
+        backgroundColor: type === this.selectedType ? '#e9bd50' : '#fff9e9',
+      }).setInteractive({ useHandCursor: true });
+      option.on('pointerdown', () => {
+        this.selectedType = type;
+        this.placeButton.setText(`Place: ${label} ▾`);
+        for (const [optionType, button] of this.toolButtons) {
+          button.setBackgroundColor(optionType === type ? '#e9bd50' : '#fff9e9');
+        }
+        this.placeMenuOpen = false;
+        this.filterTools();
+        this.status.setText(`${label} selected`);
+      });
+      this.placeMenu.add(option);
+      this.toolButtons.set(type, option);
+      x += option.width + 6;
+    }
+    this.palette.add(this.placeMenu);
   }
 
   addActionButton(label, x, action) {
