@@ -6,7 +6,7 @@ import { createTestTrack, trackWidth } from '../tracks/testTrack.js';
 import { createCustomTrack } from '../tracks/customTrack.js';
 import { vehicleFellBelowTrack } from '../tracks/trackSession.js';
 import { drawHazards, getHazardStatus, vehicleTouchesHazard } from '../tracks/hazards.js';
-import { drawTrackPickup, getStartingGas, launchVehicleWithSpring, vehicleTouchesPickup } from '../tracks/pickups.js';
+import { drawTrackPickup, getStartingGas, launchVehicleWithSpring, resetPickupsForRespawn, vehicleTouchesPickup } from '../tracks/pickups.js';
 import { loadVehicleArt, createVehicleArt, updateVehicleArt } from '../vehicle/vehicleArt.js';
 
 export class DriveScene extends Phaser.Scene {
@@ -73,6 +73,7 @@ export class DriveScene extends Phaser.Scene {
     const { chassis, wheels } = this.vehicle;
     if (vehicleFellBelowTrack(this.vehicle, this.fallY)) {
       resetVehicle(this.vehicle, Body);
+      resetPickupsForRespawn(this.pickups);
       this.hazardCooldownUntil = time + 1200;
       this.hazardMessageUntil = time + 1800;
       this.hazardMessage.setText('Fell off the track! Back to the start.').setVisible(true);
@@ -93,6 +94,7 @@ export class DriveScene extends Phaser.Scene {
       const hazard = this.hazards.find(item => getHazardStatus(item, time).active && vehicleTouchesHazard(this.vehicle, item));
       if (hazard) {
         resetVehicle(this.vehicle, Body);
+        resetPickupsForRespawn(this.pickups);
         this.hazardCooldownUntil = time + 1200;
         this.hazardMessageUntil = time + 1400;
         this.hazardMessage.setText(hazard.type === 'laser' ? 'Laser hit! Back to the start.' : 'Lightning strike! Back to the start.').setVisible(true);

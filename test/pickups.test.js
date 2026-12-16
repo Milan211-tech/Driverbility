@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { config } from '../src/config.js';
-import { getStartingGas, isPickupType, vehicleTouchesPickup } from '../src/tracks/pickups.js';
+import { getStartingGas, isPickupType, resetPickupsForRespawn, vehicleTouchesPickup } from '../src/tracks/pickups.js';
 
 test('spring, ghost device and gas can are recognized as collectible track objects', () => {
   assert.equal(isPickupType('spring'), true);
@@ -27,4 +27,17 @@ test('tutorial starts full while custom tracks use the selected starting gas', (
   assert.equal(getStartingGas(false, 150), 100);
   assert.equal(getStartingGas(false, -10), 0);
   assert.equal(getStartingGas(false, undefined), config.powerups.startingGas);
+});
+
+test('every collected pickup becomes available again after respawning', () => {
+  const pickups = ['spring', 'ghost', 'gas'].map(type => ({
+    type,
+    collected: true,
+    visible: false,
+    visual: { setVisible(value) { this.visible = value; } },
+  }));
+
+  resetPickupsForRespawn(pickups);
+
+  assert.ok(pickups.every(pickup => !pickup.collected && pickup.visual.visible));
 });

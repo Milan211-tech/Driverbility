@@ -18,6 +18,13 @@ export function launchVehicleWithSpring(vehicle, Body) {
   }
 }
 
+export function resetPickupsForRespawn(pickups) {
+  for (const pickup of pickups) {
+    pickup.collected = false;
+    pickup.visual.setVisible(true);
+  }
+}
+
 export function vehicleTouchesPickup(vehicle, pickup) {
   const radius = config.powerups.pickupRadius;
   const overlaps = bounds => bounds.max.x >= pickup.x - radius
